@@ -1,0 +1,254 @@
+{
+  "commit": "c4805cdea4056cda00ad67cc7e736981b8ffba7a",
+  "date_utc": "2026-12-27",
+  "replay_scripted": {
+    "sql_llm_calls": 4,
+    "sql_chart_llm_calls": 7,
+    "mismatch": {
+      "pending": "SELECT COUNT(*) FROM customers",
+      "dispatched_to_mock": "SELECT COUNT(*) FROM orders",
+      "sql_success": false,
+      "outer_status": "success",
+      "critic_on_invalid_json": "PASS",
+      "critic_on_missing_result": "PASS"
+    },
+    "retry": {
+      "counters": [
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0
+      ],
+      "iterations": 9,
+      "next": [
+        "dispatcher"
+      ]
+    },
+    "second_turn_stored": [
+      "How many customers?",
+      "12 orders",
+      {
+        "score": 1.0
+      }
+    ],
+    "finalize_after_plan_only": {
+      "final_response": "100 customers"
+    }
+  },
+  "postgres_runs": [
+    {
+      "postgres": "15.20",
+      "initial_public_tables": 0,
+      "initial_reader": false,
+      "first_query": {
+        "success": false,
+        "data": "{\"error\": \"Database error: role \\\"naminsight_reader\\\" does not exist\"}"
+      },
+      "join": [
+        {
+          "amount": 900
+        }
+      ],
+      "exists": [
+        {
+          "amount": 300
+        }
+      ],
+      "1": {
+        "bytes": 69,
+        "p50_p95_ms": {
+          "current": [
+            3.823,
+            4.229
+          ],
+          "pool_pandas": [
+            0.638,
+            0.793
+          ],
+          "pool_json": [
+            0.387,
+            0.53
+          ]
+        }
+      },
+      "1000": {
+        "bytes": 45813,
+        "p50_p95_ms": {
+          "current": [
+            4.994,
+            6.398
+          ],
+          "pool_pandas": [
+            1.718,
+            2.231
+          ],
+          "pool_json": [
+            1.08,
+            1.432
+          ]
+        }
+      },
+      "10000": {
+        "bytes": 477815,
+        "p50_p95_ms": {
+          "current": [
+            19.664,
+            35.167
+          ],
+          "pool_pandas": [
+            12.733,
+            33.416
+          ],
+          "pool_json": [
+            8.019,
+            28.429
+          ]
+        }
+      }
+    },
+    {
+      "postgres": "15.20",
+      "initial_public_tables": 0,
+      "initial_reader": false,
+      "first_query": {
+        "success": false,
+        "data": "{\"error\": \"Database error: role \\\"naminsight_reader\\\" does not exist\"}"
+      },
+      "join": [
+        {
+          "amount": 900
+        }
+      ],
+      "exists": [
+        {
+          "amount": 300
+        }
+      ],
+      "1": {
+        "bytes": 69,
+        "p50_p95_ms": {
+          "current": [
+            3.797,
+            4.226
+          ],
+          "pool_pandas": [
+            0.666,
+            0.803
+          ],
+          "pool_json": [
+            0.406,
+            0.512
+          ]
+        }
+      },
+      "1000": {
+        "bytes": 45813,
+        "p50_p95_ms": {
+          "current": [
+            5.314,
+            6.122
+          ],
+          "pool_pandas": [
+            1.76,
+            2.295
+          ],
+          "pool_json": [
+            1.117,
+            1.414
+          ]
+        }
+      },
+      "10000": {
+        "bytes": 477815,
+        "p50_p95_ms": {
+          "current": [
+            18.572,
+            33.745
+          ],
+          "pool_pandas": [
+            12.057,
+            30.129
+          ],
+          "pool_json": [
+            7.882,
+            26.522
+          ]
+        }
+      }
+    },
+    {
+      "postgres": "15.20",
+      "initial_public_tables": 0,
+      "initial_reader": false,
+      "first_query": {
+        "success": false,
+        "data": "{\"error\": \"Database error: role \\\"naminsight_reader\\\" does not exist\"}"
+      },
+      "join": [
+        {
+          "amount": 900
+        }
+      ],
+      "exists": [
+        {
+          "amount": 300
+        }
+      ],
+      "1": {
+        "bytes": 69,
+        "p50_p95_ms": {
+          "current": [
+            3.813,
+            4.287
+          ],
+          "pool_pandas": [
+            0.648,
+            0.763
+          ],
+          "pool_json": [
+            0.42,
+            0.513
+          ]
+        }
+      },
+      "1000": {
+        "bytes": 45813,
+        "p50_p95_ms": {
+          "current": [
+            5.109,
+            5.906
+          ],
+          "pool_pandas": [
+            1.724,
+            2.236
+          ],
+          "pool_json": [
+            1.095,
+            1.428
+          ]
+        }
+      },
+      "10000": {
+        "bytes": 477815,
+        "p50_p95_ms": {
+          "current": [
+            19.61,
+            38.599
+          ],
+          "pool_pandas": [
+            12.252,
+            27.854
+          ],
+          "pool_json": [
+            7.843,
+            24.315
+          ]
+        }
+      }
+    }
+  ]
+}

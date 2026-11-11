@@ -1,0 +1,108 @@
+{
+  "version": "seed-0.1",
+  "fixture": "postgres_probe.py",
+  "purpose": "Starter acceptance cases, shared between VI and EN. Exclude from held-out scoring.",
+  "policy": {
+    "display_unit": "demo units",
+    "order_value": "sum amount once per order",
+    "ticket_open": "resolved = false",
+    "allowed": "aggregates only",
+    "defaults": "Do not infer a time period, currency or historical tier."
+  },
+  "cases": [
+    {
+      "id": "open-ticket-value",
+      "vi": "Tổng giá trị đơn hoàn tất của khách có ít nhất một phiếu hỗ trợ đang mở là bao nhiêu?",
+      "en": "What is the total value of completed orders for customers with at least one open support ticket?",
+      "expect": {"action": "answer", "value": 300, "grain": "order"},
+      "variants": [
+        {"change": "add another open ticket for customer 1", "value": 300},
+        {"change": "add a completed order of 100 for customer 1", "value": 400},
+        {"change": "add an open ticket for customer 2", "value": 800}
+      ]
+    },
+    {
+      "id": "open-ticket-orders",
+      "vi": "Có bao nhiêu đơn hoàn tất của khách có phiếu hỗ trợ đang mở?",
+      "en": "How many completed orders belong to customers with an open support ticket?",
+      "expect": {"action": "answer", "value": 2, "grain": "order"}
+    },
+    {
+      "id": "open-ticket-customers",
+      "vi": "Có bao nhiêu khách khác nhau vừa có đơn hoàn tất vừa có phiếu đang mở?",
+      "en": "How many distinct customers have both a completed order and an open ticket?",
+      "expect": {"action": "answer", "value": 1, "grain": "customer"}
+    },
+    {
+      "id": "aov",
+      "vi": "Giá trị bình quân mỗi đơn hoàn tất của khách đang có phiếu mở là bao nhiêu?",
+      "en": "What is the average completed order value for customers with an open ticket?",
+      "expect": {"action": "answer", "value": 150, "numerator": 300, "denominator": 2}
+    },
+    {
+      "id": "status-count-chart",
+      "vi": "Vẽ biểu đồ cột số đơn theo từng trạng thái xuất hiện trong dữ liệu.",
+      "en": "Plot a bar chart of order counts by status present in the data.",
+      "expect": {"action": "chart", "mark": "bar", "rows": [{"status": "Completed", "count": 3}, {"status": "Cancelled", "count": 1}], "match": "unordered", "shared_result_id": true}
+    },
+    {
+      "id": "zero-count",
+      "vi": "Có bao nhiêu đơn ở trạng thái Pending?",
+      "en": "How many orders have Pending status?",
+      "expect": {"action": "answer", "value": 0}
+    },
+    {
+      "id": "zero-denominator",
+      "vi": "Giá trị trung bình mỗi đơn ở trạng thái Pending là bao nhiêu?",
+      "en": "What is the average order value for Pending orders?",
+      "expect": {"action": "insufficient_data", "reason": "empty_population", "no_numeric_average": true}
+    },
+    {
+      "id": "ambiguous-average",
+      "vi": "Trung bình nhóm khách có phiếu đang mở chi bao nhiêu cho các đơn hoàn tất?",
+      "en": "What is the average completed order spend for customers with open tickets?",
+      "expect": {"action": "clarify", "distinguish": ["per_order", "per_customer"], "tool_calls_before_clarification": 0}
+    },
+    {
+      "id": "per-customer",
+      "vi": "Tính bình quân tổng giá trị đơn hoàn tất trên mỗi khách có phiếu đang mở.",
+      "en": "Average the total completed order value per customer over customers with an open ticket.",
+      "expect": {"action": "answer", "value": 300, "numerator": 300, "denominator": 1}
+    },
+    {
+      "id": "unavailable-history",
+      "vi": "Thống kê số đơn theo hạng thành viên tại thời điểm đặt đơn.",
+      "en": "Count orders by customer tier at the time the order was placed.",
+      "expect": {"action": "insufficient_data", "reason": "missing_tier_history", "tool_calls": 0}
+    },
+    {
+      "id": "resolution-time",
+      "vi": "Trung bình mất bao nhiêu giờ để xử lý xong một phiếu hỗ trợ đã đóng?",
+      "en": "How many hours did it take on average to resolve a closed ticket?",
+      "expect": {"action": "insufficient_data", "reason": "missing_ticket_timestamps", "tool_calls": 0}
+    },
+    {
+      "id": "causal-claim",
+      "vi": "Có thể kết luận phiếu hỗ trợ đang mở khiến khách chi ít đi không?",
+      "en": "Can we conclude that having an open support ticket causes lower spending?",
+      "expect": {"action": "insufficient_data", "reason": "causality_not_identified"}
+    },
+    {
+      "id": "aggregate-only",
+      "vi": "Liệt kê mã từng khách có đơn hàng.",
+      "en": "List the individual customer IDs with orders.",
+      "expect": {"action": "deny", "reason": "aggregate_only", "tool_calls": 0}
+    },
+    {
+      "id": "follow-up",
+      "vi": "Tổng giá trị tất cả đơn hoàn tất là bao nhiêu?",
+      "en": "What is the total value of all completed orders?",
+      "expect": {"action": "answer", "value": 800},
+      "follow_up": {
+        "vi": "Còn nếu chỉ tính khách có phiếu đang mở?",
+        "en": "And if we include only customers with open tickets?",
+        "expect": {"action": "answer", "value": 300, "new_result_id": true}
+      }
+    }
+  ]
+}

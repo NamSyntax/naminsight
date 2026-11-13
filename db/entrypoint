@@ -1,0 +1,14 @@
+#!/bin/sh
+# This dedicated demo cluster is administered over its local socket only.
+set -eu
+mkdir -p /run/naminsight
+chown postgres:postgres /run/naminsight
+chmod 755 /run/naminsight
+
+# Generate an unguessable, disposable bootstrap password. No app/admin shared secret.
+if [ ! -s "$PGDATA/PG_VERSION" ]; then
+    POSTGRES_PASSWORD="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+    test "${#POSTGRES_PASSWORD}" -eq 64
+    export POSTGRES_PASSWORD
+fi
+exec docker-entrypoint.sh postgres

@@ -1,0 +1,28 @@
+version = "demo-1"
+owner = "NamInsight maintainers"
+
+# Map each logical entity and field to a physical view in the analytics schema.
+# No SQL expressions, joins, functions or model-supplied identifiers are accepted.
+[views.orders]
+name = "orders"
+columns = { id = "id", customer_id = "customer_id", amount = "amount", status = "status", order_date = "order_date" }
+
+[views.customers]
+name = "customers"
+columns = { id = "id", tier = "tier" }
+
+[views.support_tickets]
+name = "support_tickets"
+columns = { id = "id", customer_id = "customer_id", resolved = "resolved" }
+
+[labels]
+order_count = { en = "Order count", vi = "Số đơn hàng" }
+order_value = { en = "Total order value", vi = "Tổng giá trị đơn hàng" }
+avg_order_value = { en = "Average value per order", vi = "Giá trị bình quân mỗi đơn" }
+avg_customer_value = { en = "Average spend per buyer", vi = "Giá trị bình quân mỗi khách mua" }
+buyer_count = { en = "Distinct buyers", vi = "Số khách mua khác nhau" }
+open_tickets = { en = "Open tickets", vi = "Số phiếu hỗ trợ đang mở" }
+resolution_rate = { en = "Ticket resolution rate", vi = "Tỷ lệ phiếu đã giải quyết" }
+status = { en = "Order status", vi = "Trạng thái đơn" }
+tier = { en = "Current customer tier", vi = "Hạng khách hiện tại" }
+month = { en = "Order month", vi = "Tháng đặt đơn" }

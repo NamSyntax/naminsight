@@ -1,14 +1,5 @@
-# Welcome to Chainlit! 🚀🤖
+# NamInsight
 
-Hi there, Developer! 👋 We're excited to have you on board. Chainlit is a powerful tool designed to help you prototype, debug and share applications built on top of LLMs.
+Ask about orders, buyers and support in English or Vietnamese. Review the proposed filters and query before any analytical read. Use **/history** for the latest results and **/review** to resume a pending decision in this session.
 
-## Useful Links 🔗
-
-- **Documentation:** Get started with our comprehensive [Chainlit Documentation](https://docs.chainlit.io) 📚
-- **Discord Community:** Join our friendly [Chainlit Discord](https://discord.gg/k73SQ3FyUh) to ask questions, share your projects, and connect with other developers! 💬
-
-We can't wait to see what you create with Chainlit! Happy coding! 💻😊
-
-## Welcome screen
-
-To modify the welcome screen, edit the `chainlit.md` file at the root of your project. If you do not want a welcome screen, just leave this file empty.
+Use synthetic data for this local demo. The sample covers January and February 2025. Totals use sample units. A customer's tier is current. There is no ticket timing or historical tier data.

@@ -1,39 +1,25 @@
-# Python
 __pycache__/
 *.py[codz]
-*$py.class
-*.so
-.Python
-build/
-dist/
-downloads/
+.venv/
 *.egg-info/
-*.egg
-
-# Env
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage*
+dist/
+build/
 .env
-.venv
-venv/
-env/
+.env.*
+!.env.example
+.chainlit/*
+!.chainlit/config.toml
 .files/
-
-# IDE
+.naminsight/
+*.sqlite*
+*.db
 .idea/
 .vscode/
-
-# Project Specific
-.chainlit/
 exports/
 qdrant_data/
 postgres_data/
-*.db
-*.sqlite
-
-# Dumps & Scripts
-combined_output.txt
-walkthrough.md
-summ.py
-task.md
-analysis_results.md
-test.py
-summ.py
+evals/out/

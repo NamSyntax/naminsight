@@ -1,0 +1,27 @@
+[project]
+allow_origins = ["http://127.0.0.1:8000", "http://localhost:8000"]
+session_timeout = 900
+cache = false
+
+[features]
+unsafe_allow_html = false
+user_message_markdown = false
+edit_message = false
+allow_thread_sharing = false
+[features.spontaneous_file_upload]
+enabled = false
+[features.mcp]
+enabled = false
+
+[UI]
+name = "NamInsight"
+description = "Explore orders, buyers and support metrics in Vietnamese or English."
+default_theme = "light"
+custom_css = "/public/insight.css"
+logo_file_url = "/public/wordmark.svg"
+default_avatar_file_url = "/public/mark.svg"
+confirm_new_chat = false
+cot = "tool_call"
+
+[meta]
+generated_by = "2.12.0"

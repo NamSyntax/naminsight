@@ -1,0 +1,74 @@
+html.light, html.dark {
+  --primary: 172 69% 25% !important;
+  --primary-foreground: 0 0% 100% !important;
+  --ring: 171 71% 32% !important;
+  --radius: 0.875rem;
+  --ink: #153b37;
+  --rule: #dbe6e2;
+  --sheet: #fff;
+  --soft: #f2f8f6;
+  --green: #176e61;
+}
+html.dark {
+  --ink:#d9f6ee; --rule:#355450; --sheet:#192927;
+  --soft:#203b36; --green:#79d3ba;
+}
+body {font-family: Inter, "Segoe UI", system-ui, sans-serif;}
+html.light body:has(#welcome-screen) {background: radial-gradient(ellipse at top, #edf8f3 0, #f9fcfb 42%, #fff 85%);}
+#header {background-color: transparent;}
+#welcome-screen {gap: 18px; align-items:flex-start; max-width: 730px;}
+#welcome-screen .logo {margin-bottom: 2px; width:185px;}
+#welcome-screen::before {
+  content: "Explore your data";
+  order:1;
+  color:var(--ink);
+  font-size:clamp(29px,4vw,44px);
+  font-weight:650;
+  line-height:1.16;
+  letter-spacing:-0.045em;
+}
+#welcome-screen::after {
+  order:2;
+  margin-top:-9px;
+  content:"Hỏi bằng tiếng Việt hoặc tiếng Anh. Review the query before it runs.";
+  font-size:15px;
+  line-height:1.6;
+  color:var(--green);
+}
+#message-composer {
+  order:3; background:var(--sheet); border:1px solid var(--rule);
+  border-radius:18px; box-shadow:0 5px 24px #0f443a0c;
+}
+#message-composer:focus-within {border-color:#158374; box-shadow:0 0 0 3px #13867416, 0 6px 20px #0f443a0a;}
+#chat-input {font-size:16px; line-height:1.55; color:var(--ink);}
+button:focus-visible {outline:2px solid #159b88; outline-offset:3px;}
+#starters {order:4;display:grid;grid-template-columns: repeat(2,minmax(0,1fr));gap:10px;width:100%;}
+#starters button {
+  width:100%; background:var(--sheet); border-color:var(--rule); padding:18px;
+  height:auto; border-radius:14px; justify-content:space-between;
+}
+#starters button:hover {border-color:var(--green); background:var(--soft);}
+#starters button::after {content:"↗"; color:var(--green);}
+#starters button p {color:var(--ink); font-weight:550;}
+#starters button img {border-radius:0}
+#starters button div {align-items:center;gap:12px; min-width:0;}
+.message-content {line-height:1.65;}
+.message-content table {font-variant-numeric:tabular-nums;}
+.message-content table td:not(:first-child) {text-align:right;}
+button {transition:border-color 160ms,background 160ms;}
+button.break-words:first-of-type {background:#126c5f; color:white; border-color:#126c5f;}
+button.break-words:first-of-type:hover {background:#0b5349;}
+@media(max-width:560px){
+  #welcome-screen {gap:15px;}
+  #welcome-screen .logo {width:152px}
+  #starters {grid-template-columns:1fr;gap:7px;}
+  #starters button {padding:12px 16px;}
+}
+@media(max-height:580px) {
+  #welcome-screen {margin-top:0;}
+  #welcome-screen::before, #welcome-screen::after {display:none;}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none;}}
+/* Preserve the approved SQL verbatim and avoid horizontal scrolling on phones. */
+pre code, pre code span {white-space:pre-wrap !important; overflow-wrap:anywhere;}
+pre:has(code) {white-space:pre-wrap !important;}

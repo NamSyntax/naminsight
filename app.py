@@ -1,141 +1,279 @@
-import uuid
-import time
-import chainlit as cl
-from langchain_core.messages import HumanMessage
-import logging
-from langgraph.checkpoint.memory import MemorySaver
-from src.core.workflow import app_workflow
+"""Chainlit is a thin client. Only the application service can resolve an approval."""
 
-# Setup unified logging stream
-logging.basicConfig(level=logging.INFO)
+import asyncio
+import contextvars
+import time
+import weakref
+from contextlib import AsyncExitStack
+from uuid import uuid4
+
+import chainlit as cl
+
+from naminsight.application.runs import Run, Scope
+from naminsight.application.service import Decision, Service, open_service
+from naminsight.config import Settings
+from naminsight.domain import DataError
+from naminsight.presentation.report import (
+    PAGE_SIZE,
+    chart,
+    csv_bytes,
+    message,
+    query_text,
+    review,
+    summary,
+    table,
+)
+
+stack = AsyncExitStack()
+service: Service
+
+
+@cl.on_app_startup
+async def startup():
+    global service
+    try:
+        service = await stack.enter_async_context(open_service(Settings.from_env()))
+    except Exception as exc:
+        # Chainlit logs and swallows ordinary exceptions in this hook. Fail the
+        # lifespan so HTTP readiness can never be green with no service.
+        code = exc.code if isinstance(exc, DataError) else "startup_failed"
+        raise SystemExit(
+            f"NamInsight cannot start ({code}). Check the configuration, database and state directory."
+        ) from None
+
+
+@cl.on_app_shutdown
+async def shutdown():
+    await stack.aclose()
+
+
+@cl.set_starters
+async def starters():
+    return [
+        cl.Starter(
+            label="Tổng giá trị đơn hàng",
+            message="Tổng giá trị đơn hoàn tất của khách có phiếu hỗ trợ đang mở là bao nhiêu?",
+            icon="/public/orders.svg",
+        ),
+        cl.Starter(
+            label="Orders by status",
+            message="Plot a bar chart of order counts by status.",
+            icon="/public/bars.svg",
+        ),
+        cl.Starter(
+            label="So sánh hai tháng",
+            message="So sánh tổng giá trị đơn hoàn tất tháng 1 và tháng 2 năm 2025.",
+            icon="/public/trend.svg",
+        ),
+        cl.Starter(
+            label="Ticket resolution",
+            message="What percentage of support tickets are resolved?",
+            icon="/public/support.svg",
+        ),
+    ]
+
 
 @cl.on_chat_start
-async def on_chat_start():
-    # Initialize a unique threaded session state
-    thread_id = str(uuid.uuid4())
-    cl.user_session.set("thread_id", thread_id)
-    
-    await cl.Message(
-        content="**NAMINSIGHT AGENT**\n\nThe Controlled Autonomous Agent is locked to this thread. It will remember previous conversational turns dynamically. Submit a task to begin interactive execution."
-    ).send()
+async def start():
+    cl.user_session.set("scope", Scope(actor=uuid4().hex, thread=uuid4().hex))
+    if service.settings.mode != "demo" or service.missing:
+        mode = service.settings.mode
+        text = f"**{mode}** · {service.settings.model or 'offline'} · {service.db.dialect}"
+        if mode != "demo":
+            text += (
+                "\n\nQuestions, the prior selection and reference date are sent to the configured "
+                "model before query approval. Results remain in the application."
+            )
+        if service.missing:
+            text += "\n\nSome measures are unavailable. Check the database view definitions."
+        await cl.Message(content=text).send()
 
-import os
+
+def scope() -> Scope:
+    return cl.user_session.get("scope")
+
+
+def expire_export(owner, key: str) -> None:
+    session = owner()
+    if session is not None:
+        file = session.files.pop(key, None)
+        if file:
+            file["path"].unlink(missing_ok=True)
+
+
+async def show(run: Run, page: int = 0):
+    if not run.evidence:
+        await cl.Message(content=summary(run, service.catalog)).send()
+        return
+    ev = run.evidence
+    text = summary(run, service.catalog) if page == 0 else table(ev, page)
+    vi = run.plan.lang == "vi"
+    elements: list = []
+    if page == 0:
+        intent = run.plan.intent
+        if intent and (intent.chart or intent.compare):
+            elements.append(
+                cl.Plotly(
+                    name=f"chart-{ev.result_id[:12]}",
+                    display="inline",
+                    size="large",
+                    figure=chart(run, service.catalog),
+                )
+            )
+        elements.append(
+            cl.File(
+                name=f"result-{ev.result_id[:12]}.csv",
+                content=csv_bytes(ev),
+                display="inline",
+                mime="text/csv",
+            )
+        )
+    actions = [
+        cl.Action(
+            name="evidence",
+            label="Cách tính" if vi else "View evidence",
+            payload={"id": run.run_id},
+        )
+    ]
+    if (page + 1) * PAGE_SIZE < len(ev.result.rows):
+        actions.append(
+            cl.Action(
+                name="page",
+                label="Trang sau" if vi else "Next page",
+                payload={"id": run.run_id, "page": page + 1},
+            )
+        )
+    await cl.Message(content=text, actions=actions, elements=elements).send()
+    for element in elements:
+        if element.chainlit_key:
+            # Session deletion already clears its files. Bound exports in long-lived
+            # sessions too, without keeping the chat context alive until expiry.
+            asyncio.get_running_loop().call_later(
+                max(0, run.keep_until - time.time()),
+                expire_export,
+                weakref.ref(cl.context.session),
+                element.chainlit_key,
+                context=contextvars.Context(),
+            )
+
+
+@cl.action_callback("evidence")
+async def evidence(action: cl.Action):
+    try:
+        run = await service.get(scope(), action.payload["id"])
+        if not run.evidence:
+            raise DataError("not_found")
+        checks = " · ".join(run.evidence.result.checks)
+        await cl.Message(
+            content=(
+                f"**{run.evidence.result_id}**\n\n{checks}\n\n{query_text(run)}\n\n"
+                f"Model × {run.plan.model_calls} · SQL × {run.attempts} · {run.processing_ms:.0f} ms"
+            )
+        ).send()
+    except (DataError, KeyError, TypeError):
+        await cl.Message(content=message("not_found")).send()
+
+
+@cl.action_callback("page")
+async def more(action: cl.Action):
+    try:
+        await show(await service.get(scope(), action.payload["id"]), int(action.payload["page"]))
+    except (ValueError, TypeError, KeyError, DataError):
+        await cl.Message(content=message("invalid_page")).send()
+
+
+async def present(run: Run):
+    if run.status != "pending" or not run.action:
+        await show(run)
+        return
+    old = cl.user_session.get("prompt")
+    if old:
+        await old.remove()
+    vi = run.plan.lang == "vi"
+    payload = {"id": run.run_id, "fingerprint": run.action.fingerprint}
+    choices = [
+        cl.Action(
+            name="approve", label="Duyệt truy vấn" if vi else "Approve query", payload=payload
+        ),
+        cl.Action(name="reject", label="Từ chối" if vi else "Reject", payload=payload),
+    ]
+    deadline = time.strftime("%H:%M:%S UTC", time.gmtime(run.action.expires_at))
+    expiry = "Duyệt trước" if vi else "Review before"
+    prompt = cl.Message(
+        content=f"{review(run, service.catalog)}\n\n{expiry} {deadline}", actions=choices
+    )
+    cl.user_session.set("prompt", prompt)
+    await prompt.send()
+
+
+async def resolve(action: cl.Action, decision: Decision):
+    # One live decision per session. Reopening /review retires the old buttons.
+    # Never schedule a second wait or let an old timeout publish a second result.
+    prompt = cl.user_session.get("prompt")
+    if not prompt or not any(
+        a.id == action.id and a.name == decision and a.payload == action.payload
+        for a in prompt.actions
+    ):
+        return
+    cl.user_session.set("prompt", None)
+    try:
+        run = await service.decide(
+            scope(), action.payload["id"], action.payload["fingerprint"], decision
+        )
+    except DataError as exc:
+        await cl.Message(content=message(exc.code)).send()
+        return
+    finally:
+        await prompt.remove()
+    await show(run)
+
+
+@cl.action_callback("approve")
+async def approve(action: cl.Action):
+    await resolve(action, "approve")
+
+
+@cl.action_callback("reject")
+async def reject(action: cl.Action):
+    await resolve(action, "reject")
+
+
+@cl.action_callback("snapshot")
+async def snapshot(action: cl.Action):
+    try:
+        run = await service.get(scope(), action.payload["id"])
+        if not run.evidence:
+            raise DataError("not_found")
+        await show(run)
+    except (DataError, KeyError, TypeError):
+        await cl.Message(content=message("not_found")).send()
+
 
 @cl.on_message
-async def handle_message(message: cl.Message):
-    """Sync Chainlit UI to Graph runtime."""
-    thread_id = cl.user_session.get("thread_id")
-    
-    last_request_time = cl.user_session.get("last_request_time", 0)
-    if time.time() - last_request_time < 10:
-        await cl.Message(content="⏳ **Rate Limit Exceeded:** Please wait a few seconds before sending another request.").send()
-        return
-    cl.user_session.set("last_request_time", time.time())
-    
-    config = {"configurable": {"thread_id": thread_id}}
-    
-    ui_step = cl.Step(name="Technical Execution Trace")
-    ui_step.collapsed = True
-    await ui_step.send()
-    final_answer = ""
-    
+async def handle(item: cl.Message):
     try:
-        # reset loop counter for new inputs
-        inputs = {"messages": [HumanMessage(content=message.content)], "iteration_count": 0}
-        
-        while True:
-            # stream graph states
-            async for output in app_workflow.astream(inputs, config=config):
-                for node_name, state_update in output.items():
-                    
-                    # skip graph-internal signals
-                    if not isinstance(state_update, dict):
-                        continue
-                        
-                    # Render the Recovery Matrix visual cue
-                    if node_name == "retry_manager":
-                        retry_count = state_update.get("retry_count")
-                        if retry_count is not None and retry_count > 0:
-                            await ui_step.stream_token(f"\n\n⚠️ **Error detected. Self-debugging attempt {retry_count}/3...**\n")
-                        continue
-                    
-                    if node_name in ["governor_proxy", "finalize"]:
-                        if node_name == "finalize" and "final_response" in state_update:
-                            final_answer = state_update.get("final_response", "")
-                        continue
-                        
-                    await ui_step.stream_token(f"\n\n--- 🔄 **{node_name.upper()} ACTIVITY** ---\n")
-                    
-                    messages = state_update.get("messages", [])
-                    for msg in messages:
-                        if getattr(msg, "type", "") == "ai":
-                            content = msg.content
-                            # trace tool plans only, hide final answers
-                            if '"tool"' in content and '"payload"' in content:
-                                await ui_step.stream_token(f"\n**{node_name.capitalize()} Output (Tool Plan):**\n{content}\n")
-                        elif getattr(msg, "type", "") == "system":
-                            if "Tool Execution" in getattr(msg, "content", "") or "Sandbox Execution" in getattr(msg, "content", ""):
-                                await ui_step.stream_token(f"\n**Tool Evaluation Results:**\n```text\n{msg.content}\n```\n")
-                            elif "Critic Evaluation" in getattr(msg, "content", ""):
-                                await ui_step.stream_token(f"\n**{msg.content}**\n")
-                                
-            await ui_step.update()
-            
-            # check HITL pause
-            state = app_workflow.get_state(config)
-            if state.next and "dispatcher" in state.next:
-                
-                # auto-approve if we're in a self-correction retry loop
-                if state.values.get("retry_count", 0) > 0:
-                    inputs = None
-                    await ui_step.stream_token("\n*--- ⚙️ Auto-Approved System Retry ---*\n")
-                    continue
-                    
-                # prompt secure execution
-                res = await cl.AskActionMessage(
-                    content="⚠️ **Security Check:** Architect wants to execute a tool. Do you approve?",
-                    actions=[
-                        cl.Action(name="approve", payload={"value": "yes"}, label="✅ Approve & Execute"),
-                        cl.Action(name="reject", payload={"value": "no"}, label="❌ Reject Plan")
-                    ],
-                    timeout=300
-                ).send()
-                
-                # handle approval
-                if res and res.get("payload", {}).get("value") == "yes":
-                    inputs = None
-                    await ui_step.stream_token("\n\n*--- 🟢 User Approved Execution ---*\n")
-                    continue
-                else:
-                    # handle rejection & abort
-                    await ui_step.stream_token("\n\n*--- 🔴 User Rejected Execution ---*\n")
-                    await ui_step.update()
-                    await cl.Message(content="🚫 **CANCELED.** Plan rejected. Please provide more details to recreate the plan.").send()
-                    break # Break out of the while loop to stop LangGraph progression
-            else:
-                # graph complete
-                break
-        
-        # Output the final answer outside the trace
-        if final_answer and final_answer != "✅ Workflow Execution Complete.":
-            await cl.Message(content=final_answer).send()
-        elif "dispatcher" not in state.next: # Only show completion if not interrupted
-            await cl.Message(content="✅ **Workflow Execution Complete**.").send()
-            
-        # Expose generated assets
-        if os.path.exists(os.path.join("exports", "output.png")):
-            elements = [
-                cl.Image(name="output.png", display="inline", path=os.path.join("exports", "output.png")),
-                cl.File(name="output.png", path=os.path.join("exports", "output.png"), display="inline")
+        if item.content.strip() in ("/history", "/review"):
+            history = await service.history(scope())
+            if item.content.strip() == "/review" and history and history[0].status == "pending":
+                await present(history[0])
+                return
+            lines = [
+                f"`{r.run_id[:12]}` · {r.status} · {r.plan.intent.metric if r.plan.intent else r.reason}"
+                for r in history
             ]
-            await cl.Message(content="**Generated Output / Assets:**", elements=elements).send()
-            
-            try:
-                os.remove(os.path.join("exports", "output.png"))
-            except Exception:
-                pass
-        
-    except Exception as e:
-        await ui_step.stream_token(f"\n\n⚠️ **Critical Execution Exception:**\n{str(e)}\n")
-        await ui_step.update()
-        await cl.Message(content="❌ **Agent Pipeline failed. Consult the technical breakdown above.**").send()
+            actions = [
+                cl.Action(
+                    name="snapshot",
+                    label=("Xem lại " if r.plan.lang == "vi" else "View ") + r.run_id[:12],
+                    payload={"id": r.run_id},
+                )
+                for r in history
+                if r.evidence
+            ]
+            await cl.Message(
+                content="\n\n".join(lines) or "No runs in this session.", actions=actions
+            ).send()
+        else:
+            await present(await service.ask(scope(), item.content))
+    except DataError as exc:
+        await cl.Message(content=message(exc.code)).send()

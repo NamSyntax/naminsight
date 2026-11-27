@@ -1,53 +1,41 @@
-version: '3.8'
-
 services:
-  naminsight-core:
+  db:
+    image: docker.io/library/postgres@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    entrypoint: ["/bin/sh", "/docker-entrypoint-initdb.d/entrypoint"]
+    environment:
+      POSTGRES_DB: naminsight_demo
+    volumes:
+      - demo_pgdata:/var/lib/postgresql/data
+      - demo_reader:/run/naminsight
+      - ./db:/docker-entrypoint-initdb.d:ro,Z
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /run/naminsight/reader.dsn && pg_isready -h 127.0.0.1 -U postgres -d naminsight_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
     build: .
-    container_name: naminsight-core
-    ports:
-      - "8000:8000"
-    environment:
-      - QDRANT_URL=http://qdrant-server:6333
-      - DB_URI=postgresql://user:password@postgres-db:5432/naminsight
-      - DB_READONLY_URI=postgresql://naminsight_reader:reader_secure_pass@postgres-db:5432/naminsight
-      - USE_LOCAL_LLM=false
-      - HOST_PWD=${PWD}
-    volumes:
-      - .:/app
-      - /var/run/docker.sock:/var/run/docker.sock # Expose Docker socket to enable Python Sandbox sidecar provisioning (DinD)
     depends_on:
-      - qdrant-server
-      - postgres-db
-    restart: unless-stopped
-
-  qdrant-server:
-    image: qdrant/qdrant:latest
-    container_name: qdrant-server
-    ports:
-      - "6333:6333"
-    volumes:
-      - qdrant_data:/qdrant/storage
-
-  postgres-db:
-    image: postgres:15-alpine
-    container_name: postgres-db
+      db:
+        condition: service_healthy
     environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: naminsight
+      NAMINSIGHT_DSN_FILE: /run/naminsight/reader.dsn
+      NAMINSIGHT_STATE: /data/runs.sqlite
     ports:
-      - "5432:5432"
+      - "127.0.0.1:8000:8000"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-
-  naminsight-toolbox:
-    build:
-      context: .
-      dockerfile: Dockerfile.sandbox
-    image: naminsight-toolbox
-    container_name: naminsight-toolbox-builder
-    command: "true"
+      - demo_reader:/run/naminsight:ro
+      - demo_state:/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
 
 volumes:
-  qdrant_data:
-  postgres_data:
+  demo_pgdata:
+  demo_reader:
+  demo_state:

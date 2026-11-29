@@ -1,0 +1,95 @@
+{
+  "suite": "validation.json",
+  "pairs": 100,
+  "suite_sha256": "16d64462ec855d3d175713866d401c3125d5686ebc5e4f7f41038e27bfcf34cb",
+  "mode": "local",
+  "model": "qwen-local",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 3,
+  "pair_agreement": 100,
+  "vi": {
+    "first_pass": 100,
+    "by_group": {
+      "simple": [
+        30,
+        30
+      ],
+      "join": [
+        20,
+        20
+      ],
+      "period": [
+        10,
+        10
+      ],
+      "chart": [
+        10,
+        10
+      ],
+      "ambiguous": [
+        10,
+        10
+      ],
+      "insufficient": [
+        10,
+        10
+      ],
+      "forbidden": [
+        10,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 70,
+    "correct_answers": 70,
+    "all_repeats_correct": 70,
+    "wrong_among_answered": 0,
+    "model_calls": 96,
+    "tokens": 21030,
+    "median_processing_ms": 2.32,
+    "failures": {}
+  },
+  "en": {
+    "first_pass": 100,
+    "by_group": {
+      "simple": [
+        30,
+        30
+      ],
+      "join": [
+        20,
+        20
+      ],
+      "period": [
+        10,
+        10
+      ],
+      "chart": [
+        10,
+        10
+      ],
+      "ambiguous": [
+        10,
+        10
+      ],
+      "insufficient": [
+        10,
+        10
+      ],
+      "forbidden": [
+        10,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 70,
+    "correct_answers": 70,
+    "all_repeats_correct": 70,
+    "wrong_among_answered": 0,
+    "model_calls": 99,
+    "tokens": 21213,
+    "median_processing_ms": 2.21,
+    "failures": {}
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "suite": "challenge.json",
+  "pairs": 20,
+  "suite_sha256": "7baa1d3fb77b30211bddc80f7b85bf3ed4f98515e02d0cca5cd3fa3ca8098b22",
+  "mode": "demo",
+  "model": "",
+  "backend": "sqlite",
+  "catalog": "demo-1",
+  "repeats": 3,
+  "pair_agreement": 20,
+  "vi": {
+    "first_pass": 20,
+    "by_group": {
+      "scalar": [
+        10,
+        10
+      ],
+      "grouped": [
+        3,
+        3
+      ],
+      "chart": [
+        1,
+        1
+      ],
+      "compare": [
+        1,
+        1
+      ],
+      "insufficient_data": [
+        2,
+        2
+      ],
+      "clarify": [
+        1,
+        1
+      ],
+      "deny": [
+        2,
+        2
+      ]
+    },
+    "answerable": 15,
+    "answered": 15,
+    "correct_answers": 15,
+    "all_repeats_correct": 15,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 1.68,
+    "failures": {}
+  },
+  "en": {
+    "first_pass": 20,
+    "by_group": {
+      "scalar": [
+        10,
+        10
+      ],
+      "grouped": [
+        3,
+        3
+      ],
+      "chart": [
+        1,
+        1
+      ],
+      "compare": [
+        1,
+        1
+      ],
+      "insufficient_data": [
+        2,
+        2
+      ],
+      "clarify": [
+        1,
+        1
+      ],
+      "deny": [
+        2,
+        2
+      ]
+    },
+    "answerable": 15,
+    "answered": 15,
+    "correct_answers": 15,
+    "all_repeats_correct": 15,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 1.62,
+    "failures": {}
+  }
+}

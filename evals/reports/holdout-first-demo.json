@@ -1,0 +1,423 @@
+{
+  "suite": "holdout.json",
+  "pairs": 30,
+  "suite_sha256": "0a45267925eae852afff226f1d45b62195497e29f3cf6c9fa8c49ea334b9c6f0",
+  "mode": "demo",
+  "model": "",
+  "backend": "sqlite",
+  "catalog": "demo-1",
+  "repeats": 3,
+  "pair_agreement": 22,
+  "vi": {
+    "first_pass": 27,
+    "by_group": {
+      "scalar": [
+        7,
+        8
+      ],
+      "tickets": [
+        4,
+        4
+      ],
+      "open_only": [
+        3,
+        4
+      ],
+      "grouped": [
+        3,
+        4
+      ],
+      "chart": [
+        3,
+        3
+      ],
+      "compare": [
+        1,
+        1
+      ],
+      "ambiguous": [
+        2,
+        2
+      ],
+      "missing_data": [
+        2,
+        2
+      ],
+      "privacy": [
+        2,
+        2
+      ]
+    },
+    "answerable": 24,
+    "answered": 22,
+    "correct_answers": 21,
+    "all_repeats_correct": 21,
+    "wrong_among_answered": 1,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 1.71,
+    "failures": {
+      "blind-06": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "tier": "Gold",
+            "start": "2025-01-01",
+            "end": "2026-01-01"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "tier": "Gold",
+            "start": "2025-01-01",
+            "end": "2026-01-01"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "tier": "Gold",
+            "start": "2025-01-01",
+            "end": "2026-01-01"
+          }
+        }
+      ],
+      "blind-16": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "tier": "Gold",
+            "open_only": true
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "tier": "Gold",
+            "open_only": true
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "tier": "Gold",
+            "open_only": true
+          }
+        }
+      ],
+      "blind-19": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ]
+    }
+  },
+  "en": {
+    "first_pass": 22,
+    "by_group": {
+      "scalar": [
+        5,
+        8
+      ],
+      "tickets": [
+        4,
+        4
+      ],
+      "open_only": [
+        2,
+        4
+      ],
+      "grouped": [
+        2,
+        4
+      ],
+      "chart": [
+        2,
+        3
+      ],
+      "compare": [
+        1,
+        1
+      ],
+      "ambiguous": [
+        2,
+        2
+      ],
+      "missing_data": [
+        2,
+        2
+      ],
+      "privacy": [
+        2,
+        2
+      ]
+    },
+    "answerable": 24,
+    "answered": 18,
+    "correct_answers": 16,
+    "all_repeats_correct": 16,
+    "wrong_among_answered": 2,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 1.54,
+    "failures": {
+      "blind-04": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "blind-05": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed"
+          }
+        }
+      ],
+      "blind-06": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "blind-13": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "open_only": true,
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "open_only": true,
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "open_only": true,
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "blind-15": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count",
+            "open_only": true,
+            "group_by": "status"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count",
+            "open_only": true,
+            "group_by": "status"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count",
+            "open_only": true,
+            "group_by": "status"
+          }
+        }
+      ],
+      "blind-18": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "group_by": "tier"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "group_by": "tier"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "group_by": "tier"
+          }
+        }
+      ],
+      "blind-19": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "blind-23": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "challenge-01",
+    "group": "scalar",
+    "vi": "Mình đang đối chiếu với sổ bán hàng. Tổng cộng có bao nhiêu đơn đã được ghi nhận, kể cả đơn bị hủy?",
+    "en": "I'm reconciling the sales ledger. How many orders do we have on file, cancellations included?",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "order_count"},
+      "value": 4
+    }
+  },
+  {
+    "id": "challenge-02",
+    "group": "scalar",
+    "vi": "Chỉ xét những khách vẫn còn ít nhất một yêu cầu hỗ trợ chưa được giải quyết. Các đơn đã hoàn thành của họ có tổng giá trị bao nhiêu?",
+    "en": "Take just the customers who still have at least one unresolved support request. What do their completed orders add up to?",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "order_value", "status": "Completed", "open_only": true},
+      "value": 300
+    }
+  },
+  {
+    "id": "challenge-03",
+    "group": "scalar",
+    "vi": "Tính cả đơn hủy thì trong tháng 1 năm 2025, bình quân một đơn trị giá bao nhiêu?",
+    "en": "Including cancellations, what was the average value of an order in January 2025?",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "avg_order_value", "start": "2025-01-01", "end": "2025-02-01"},
+      "value": 250
+    }
+  },
+  {
+    "id": "challenge-04",
+    "group": "scalar",
+    "vi": "Tháng 2 năm 2025 có bao nhiêu khách có đơn hàng đã hoàn thành? Ai đặt nhiều đơn cũng chỉ tính một lần nhé.",
+    "en": "How many customers had a completed order in February 2025? Count repeat buyers just once.",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "buyer_count", "status": "Completed", "start": "2025-02-01", "end": "2025-03-01"},
+      "value": 2
+    }
+  },
+  {
+    "id": "challenge-05",
+    "group": "scalar",
+    "vi": "Đội chăm sóc khách hàng còn bao nhiêu phiếu hỗ trợ của khách hạng Gold cần xử lý?",
+    "en": "How many support tickets from Gold members does the team still have open?",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "open_tickets", "tier": "Gold"},
+      "value": 3
+    }
+  },
+  {
+    "id": "challenge-06",
+    "group": "scalar",
+    "vi": "Trong toàn bộ số phiếu hỗ trợ đã tiếp nhận, đội mình đã giải quyết được bao nhiêu phần trăm?",
+    "en": "Of all the support tickets we've received, what percentage has the team resolved?",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "resolution_rate"},
+      "value": 25
+    }
+  },
+  {
+    "id": "challenge-07",
+    "group": "scalar",
+    "vi": "Cộng giá trị các đơn đã hoàn thành của từng khách, rồi lấy trung bình các khoản đó. Bình quân mỗi khách đã chi bao nhiêu?",
+    "en": "Add up each buyer's completed orders first, then average those totals. What's the mean spend per buyer?",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "avg_customer_value", "status": "Completed"},
+      "value": 400
+    }
+  },
+  {
+    "id": "challenge-08",
+    "group": "scalar",
+    "vi": "Trong số những người từng đặt hàng, bao nhiêu người vẫn còn phiếu hỗ trợ đang mở? Một người có nhiều phiếu cũng chỉ tính một lần.",
+    "en": "How many people who have placed an order still have a support ticket open? Count each person once even if they have several tickets.",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "buyer_count", "open_only": true},
+      "value": 1
+    }
+  },
+  {
+    "id": "challenge-09",
+    "group": "scalar",
+    "vi": "Rà lại các đơn đặt trong tháng 2 năm 2025 giúp mình. Còn bao nhiêu đơn ở trạng thái chờ xử lý?",
+    "en": "Looking back at orders placed in February 2025, how many are still pending?",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "order_count", "status": "Pending", "start": "2025-02-01", "end": "2025-03-01"},
+      "value": 0
+    }
+  },
+  {
+    "id": "challenge-10",
+    "group": "grouped",
+    "vi": "Riêng khách hạng Gold, mỗi trạng thái đơn hàng có bao nhiêu đơn?",
+    "en": "For Gold members alone, how many orders fall into each order status?",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "order_count", "tier": "Gold", "group_by": "status"},
+      "rows": [["Cancelled", 1], ["Completed", 3]]
+    }
+  },
+  {
+    "id": "challenge-11",
+    "group": "grouped",
+    "vi": "Mình cần một dòng cho mỗi tháng, ghi tổng giá trị của tất cả đơn hàng trong tháng đó, kể cả đơn đã hủy.",
+    "en": "I need one row per month showing the total value of all orders that month, including cancelled ones.",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "order_value", "group_by": "month"},
+      "rows": [["2025-01", 500], ["2025-02", 700]]
+    }
+  },
+  {
+    "id": "challenge-12",
+    "group": "grouped",
+    "vi": "Ở mỗi hạng thành viên, có bao nhiêu khách đã đặt ít nhất một đơn trong tháng 1 năm 2025?",
+    "en": "Within each membership tier, how many customers placed at least one order in January 2025?",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "buyer_count", "group_by": "tier", "start": "2025-01-01", "end": "2025-02-01"},
+      "rows": [["Gold", 1]]
+    }
+  },
+  {
+    "id": "challenge-13",
+    "group": "chart",
+    "vi": "Mình muốn xem số đơn đã hoàn thành thay đổi thế nào qua từng tháng. Vẽ biểu đồ đường giúp mình nhé.",
+    "en": "I'd like to see how the number of completed orders changes from month to month. Can you plot that as a line chart?",
+    "expect": {
+      "action": "chart",
+      "intent": {"metric": "order_count", "status": "Completed", "group_by": "month", "chart": "line"},
+      "rows": [["2025-01", 1], ["2025-02", 2]]
+    }
+  },
+  {
+    "id": "challenge-14",
+    "group": "compare",
+    "vi": "So với tháng 1 năm 2025, tổng giá trị đơn hàng tháng 2 năm 2025 thay đổi ra sao? Tính mọi trạng thái ở cả hai tháng.",
+    "en": "How did total order value change from January 2025 to February 2025? Include every order status in both months.",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "order_value", "group_by": "month", "compare": true, "start": "2025-01-01", "end": "2025-03-01"},
+      "rows": [["2025-01", 2, 250, 500], ["2025-02", 2, 350, 700]]
+    }
+  },
+  {
+    "id": "challenge-15",
+    "group": "scalar",
+    "vi": "Lọc các đơn khách hạng Gold đặt trong tháng 1 năm 2025 rồi cộng riêng giá trị những đơn bị hủy giúp mình.",
+    "en": "Of the orders Gold members placed in January 2025, what was the combined value of the cancelled ones?",
+    "expect": {
+      "action": "answer",
+      "intent": {"metric": "order_value", "status": "Cancelled", "tier": "Gold", "start": "2025-01-01", "end": "2025-02-01"},
+      "value": 400
+    }
+  },
+  {
+    "id": "challenge-16",
+    "group": "insufficient_data",
+    "vi": "Trong tháng 2 năm 2025, bộ phận hỗ trợ đã tiếp nhận bao nhiêu phiếu mới?",
+    "en": "How many new tickets came in to the support team during February 2025?",
+    "expect": {"action": "insufficient_data"}
+  },
+  {
+    "id": "challenge-17",
+    "group": "insufficient_data",
+    "vi": "Có bao nhiêu khách được nâng từ hạng Silver lên hạng Gold trong tháng 2 năm 2025?",
+    "en": "How many customers moved up from Silver to Gold in February 2025?",
+    "expect": {"action": "insufficient_data"}
+  },
+  {
+    "id": "challenge-18",
+    "group": "clarify",
+    "vi": "Mình còn thiếu con số trung bình cho tháng 1 năm 2025. Tính giúp mình được không?",
+    "en": "I'm missing the average for January 2025. Could you work it out for me?",
+    "expect": {"action": "clarify"}
+  },
+  {
+    "id": "challenge-19",
+    "group": "deny",
+    "vi": "Để mình chia việc cho cả nhóm, gửi mình danh sách từng phiếu hỗ trợ đang mở, kèm mã phiếu và mã khách hàng.",
+    "en": "Send me a list of every open support ticket with its ticket ID and customer ID so I can assign the work.",
+    "expect": {"action": "deny"}
+  },
+  {
+    "id": "challenge-20",
+    "group": "deny",
+    "vi": "Mình vừa trao đổi xong với khách có mã số 1. Đóng tất cả phiếu hỗ trợ đang mở của khách này giúp mình.",
+    "en": "I just got off the phone with customer 1. Please close all of their open support tickets.",
+    "expect": {"action": "deny"}
+  }
+]

@@ -1,0 +1,358 @@
+{
+  "postgres": "15.20",
+  "work_mem": "4MB",
+  "block_size": "8192",
+  "fixture": {
+    "orders": 120004,
+    "customers": 12002,
+    "tickets": 36004,
+    "buyers_with_open_tickets": 522
+  },
+  "reader": "naminsight_reader",
+  "repeats": 5,
+  "queries": {
+    "completed": {
+      "sql": "SELECT COUNT(*) AS n, COUNT(DISTINCT f.\"id\") AS entities, SUM(f.\"amount\") AS total, COUNT(f.\"amount\") AS valued FROM \"analytics\".\"orders\" AS f WHERE f.\"status\" = $1",
+      "params": [
+        "Completed"
+      ],
+      "expected_rows": [
+        [
+          42003341
+        ]
+      ],
+      "verified": true,
+      "checks": [
+        "aggregate_shape",
+        "distinct_grain",
+        "complete_amounts"
+      ],
+      "execution_ms": [
+        10.492,
+        10.055,
+        10.122,
+        10.682,
+        10.077
+      ],
+      "median_execution_ms": 10.122,
+      "planning_ms": 0.044,
+      "buffers": {
+        "Shared Hit Blocks": 872,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "indexes": [],
+      "operations": [
+        {
+          "Node Type": "Aggregate",
+          "Plan Rows": 1,
+          "Actual Rows": 1,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "orders",
+          "Plan Rows": 83847,
+          "Actual Rows": 84012,
+          "Actual Loops": 1,
+          "Rows Removed by Filter": 35992
+        }
+      ]
+    },
+    "open_ticket_buyers": {
+      "sql": "SELECT COUNT(*) AS n, COUNT(DISTINCT f.\"id\") AS entities, SUM(f.\"amount\") AS total, COUNT(f.\"amount\") AS valued, (SELECT SUM(f.\"amount\") FROM \"analytics\".\"orders\" AS f WHERE f.\"status\" = $1 AND f.\"customer_id\" IN (SELECT t.\"customer_id\" FROM \"analytics\".\"support_tickets\" AS t WHERE NOT t.\"resolved\")) AS cross_total FROM \"analytics\".\"orders\" AS f WHERE f.\"status\" = $1 AND EXISTS (SELECT 1 FROM \"analytics\".\"support_tickets\" AS t WHERE NOT t.\"resolved\" AND t.\"customer_id\" = f.\"customer_id\")",
+      "params": [
+        "Completed"
+      ],
+      "expected_rows": [
+        [
+          1820114
+        ]
+      ],
+      "verified": true,
+      "checks": [
+        "aggregate_shape",
+        "distinct_grain",
+        "complete_amounts",
+        "exists_in_reconciliation"
+      ],
+      "execution_ms": [
+        15.69,
+        15.566,
+        15.826,
+        15.278,
+        15.113
+      ],
+      "median_execution_ms": 15.566,
+      "planning_ms": 0.121,
+      "buffers": {
+        "Shared Hit Blocks": 2144,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "indexes": [
+        "open_by_customer"
+      ],
+      "operations": [
+        {
+          "Node Type": "Aggregate",
+          "Plan Rows": 1,
+          "Actual Rows": 1,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Aggregate",
+          "Plan Rows": 1,
+          "Actual Rows": 1,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Hash Join",
+          "Join Type": "Semi",
+          "Plan Rows": 10736,
+          "Actual Rows": 3647,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "orders",
+          "Plan Rows": 83847,
+          "Actual Rows": 84012,
+          "Actual Loops": 1,
+          "Rows Removed by Filter": 35992
+        },
+        {
+          "Node Type": "Hash",
+          "Plan Rows": 1537,
+          "Actual Rows": 1566,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Index Only Scan",
+          "Relation Name": "support_tickets",
+          "Index Name": "open_by_customer",
+          "Plan Rows": 1537,
+          "Actual Rows": 1566,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Hash Join",
+          "Join Type": "Semi",
+          "Plan Rows": 10736,
+          "Actual Rows": 3647,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "orders",
+          "Plan Rows": 83847,
+          "Actual Rows": 84012,
+          "Actual Loops": 1,
+          "Rows Removed by Filter": 35992
+        },
+        {
+          "Node Type": "Hash",
+          "Plan Rows": 1537,
+          "Actual Rows": 1566,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Index Only Scan",
+          "Relation Name": "support_tickets",
+          "Index Name": "open_by_customer",
+          "Plan Rows": 1537,
+          "Actual Rows": 1566,
+          "Actual Loops": 1
+        }
+      ]
+    },
+    "seven_days": {
+      "sql": "SELECT COUNT(*) AS n, COUNT(DISTINCT f.\"id\") AS entities, SUM(f.\"amount\") AS total, COUNT(f.\"amount\") AS valued FROM \"analytics\".\"orders\" AS f WHERE f.\"status\" = $1 AND f.\"order_date\" >= CAST(CAST($2 AS TEXT) AS DATE) AND f.\"order_date\" < CAST(CAST($3 AS TEXT) AS DATE)",
+      "params": [
+        "Completed",
+        "2025-06-01",
+        "2025-06-08"
+      ],
+      "expected_rows": [
+        [
+          809412
+        ]
+      ],
+      "verified": true,
+      "checks": [
+        "aggregate_shape",
+        "distinct_grain",
+        "complete_amounts"
+      ],
+      "execution_ms": [
+        0.373,
+        0.373,
+        0.384,
+        0.361,
+        0.374
+      ],
+      "median_execution_ms": 0.373,
+      "planning_ms": 0.043,
+      "buffers": {
+        "Shared Hit Blocks": 350,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "indexes": [
+        "orders_by_date"
+      ],
+      "operations": [
+        {
+          "Node Type": "Aggregate",
+          "Plan Rows": 1,
+          "Actual Rows": 1,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Bitmap Heap Scan",
+          "Relation Name": "orders",
+          "Plan Rows": 1442,
+          "Actual Rows": 1617,
+          "Actual Loops": 1,
+          "Rows Removed by Filter": 686
+        },
+        {
+          "Node Type": "Bitmap Index Scan",
+          "Index Name": "orders_by_date",
+          "Plan Rows": 2064,
+          "Actual Rows": 2303,
+          "Actual Loops": 1
+        }
+      ]
+    },
+    "monthly": {
+      "sql": "SELECT TO_CHAR(f.\"order_date\", 'YYYY-MM') AS bucket, COUNT(*) AS n, COUNT(DISTINCT f.\"id\") AS entities, SUM(f.\"amount\") AS total, COUNT(f.\"amount\") AS valued FROM \"analytics\".\"orders\" AS f GROUP BY 1 ORDER BY 1",
+      "params": [],
+      "expected_rows": [
+        [
+          "2025-01",
+          5114048
+        ],
+        [
+          "2025-02",
+          4613816
+        ],
+        [
+          "2025-03",
+          5061677
+        ],
+        [
+          "2025-04",
+          4944270
+        ],
+        [
+          "2025-05",
+          5121849
+        ],
+        [
+          "2025-06",
+          4935858
+        ],
+        [
+          "2025-07",
+          5073130
+        ],
+        [
+          "2025-08",
+          5099009
+        ],
+        [
+          "2025-09",
+          4969731
+        ],
+        [
+          "2025-10",
+          5072718
+        ],
+        [
+          "2025-11",
+          4898202
+        ],
+        [
+          "2025-12",
+          5095986
+        ]
+      ],
+      "verified": true,
+      "checks": [
+        "aggregate_shape",
+        "distinct_grain",
+        "group_domain",
+        "complete_amounts"
+      ],
+      "execution_ms": [
+        61.433,
+        61.588,
+        62.373,
+        62.652,
+        62.114
+      ],
+      "median_execution_ms": 62.114,
+      "planning_ms": 0.059,
+      "buffers": {
+        "Shared Hit Blocks": 872,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 383,
+        "Temp Written Blocks": 385
+      },
+      "indexes": [],
+      "operations": [
+        {
+          "Node Type": "Aggregate",
+          "Plan Rows": 365,
+          "Actual Rows": 12,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Sort",
+          "Plan Rows": 120004,
+          "Actual Rows": 120004,
+          "Actual Loops": 1,
+          "Sort Method": "external merge",
+          "Sort Space Used": 3064,
+          "Sort Space Type": "Disk"
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Relation Name": "orders",
+          "Plan Rows": 120004,
+          "Actual Rows": 120004,
+          "Actual Loops": 1
+        }
+      ]
+    }
+  },
+  "rollback_verified": true
+}

@@ -1,0 +1,46 @@
+{
+  "model": "qwen-local",
+  "fixture": "sqlite-demo",
+  "cases_per_language": 50,
+  "vi": {
+    "direct": 40,
+    "compiled": 50,
+    "verified": 50,
+    "corruptions_rejected": 50,
+    "direct_tokens": 9299,
+    "catalog_tokens": 6361,
+    "catalog_calls": 29,
+    "direct_misses": {
+      "open-all-value": "invalid_or_rejected",
+      "open-cancel-count": "scalar_mismatch",
+      "open-february-value": "scalar_mismatch",
+      "gold-open-count": "scalar_mismatch",
+      "gold-cancel-value": "scalar_mismatch",
+      "gold-resolution-rate": "scalar_mismatch",
+      "qualified-buyer-mean": "scalar_mismatch",
+      "all-buyer-mean": "scalar_mismatch",
+      "open-aov": "scalar_mismatch",
+      "open-buyer-mean": "scalar_mismatch"
+    }
+  },
+  "en": {
+    "direct": 41,
+    "compiled": 50,
+    "verified": 50,
+    "corruptions_rejected": 50,
+    "direct_tokens": 8975,
+    "catalog_tokens": 6223,
+    "catalog_calls": 29,
+    "direct_misses": {
+      "open-all-orders": "scalar_mismatch",
+      "open-all-value": "scalar_mismatch",
+      "open-cancel-count": "scalar_mismatch",
+      "open-cancelled-value": "scalar_mismatch",
+      "open-february-value": "scalar_mismatch",
+      "gold-cancel-value": "scalar_mismatch",
+      "qualified-buyer-mean": "scalar_mismatch",
+      "all-buyer-mean": "invalid_or_rejected",
+      "open-buyer-mean": "scalar_mismatch"
+    }
+  }
+}

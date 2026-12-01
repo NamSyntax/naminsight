@@ -1,0 +1,159 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NAMINSIGHT_MODE: demo
+  CHAINLIT_NO_TELEMETRY: "true"
+
+jobs:
+  checks:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan the checkout for secrets before installing dependencies
+        if: matrix.python == '3.12'
+        run: |
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$archive"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" dir --redact --no-banner .
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - name: Lint, format and type checks
+        if: matrix.python == '3.12'
+        run: |
+          .venv/bin/ruff check app.py src tests evals scripts
+          .venv/bin/ruff format --check app.py src tests evals scripts
+          .venv/bin/mypy src/naminsight
+      - name: Offline tests
+        run: .venv/bin/python -m pytest
+      - name: Require correct answers and matching decisions on the bilingual demo
+        run: |
+          .venv/bin/python -m evals.validate --require-pass
+          .venv/bin/python -m evals.validate --challenge --require-pass
+          .venv/bin/python -m evals.validate --holdout --require-pass
+      - name: Audit the locked runtime dependencies
+        if: matrix.python == '3.12'
+        run: uv audit --locked --no-dev
+
+  integration:
+    name: PostgreSQL, Compose and browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Run all tests with an isolated PostgreSQL server
+        run: CONTAINER_ENGINE=docker scripts/postgres_test.sh .venv/bin/python -m pytest
+      - name: Build and start the demo from empty volumes
+        run: |
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 120
+          docker compose exec -T app sh -ec '
+            test "$(id -u)" != 0
+            test ! -e /var/run/docker.sock
+            test ! -e /app/.env
+            test -r "$NAMINSIGHT_DSN_FILE"
+          '
+      - name: Verify the approved PostgreSQL result survives container replacement
+        run: |
+          printf 'y\n' | docker compose exec -T app naminsight --thread ci ask \
+            "What is the total value of completed orders for customers with at least one open support ticket?" \
+            | tee "$RUNNER_TEMP/answer"
+          grep -F 'Read only · postgres' "$RUNNER_TEMP/answer"
+          grep -Fx '## 300 sample units' "$RUNNER_TEMP/answer"
+          grep -F 'exists_in_reconciliation' "$RUNNER_TEMP/answer"
+          run_id=$(awk '/^Source run / {print $3}' "$RUNNER_TEMP/answer")
+          [[ "$run_id" =~ ^[a-f0-9]{32}$ ]]
+
+          docker compose down
+          docker compose up --no-build --wait --wait-timeout 120
+          docker compose exec -T app naminsight --thread ci show "$run_id" | tee "$RUNNER_TEMP/restored"
+          grep -Fx "Source run $run_id" "$RUNNER_TEMP/restored"
+          grep -Fx '## 300 sample units' "$RUNNER_TEMP/restored"
+          snapshot=$(grep -E "^\`[a-f0-9]{12}\` · postgres · " "$RUNNER_TEMP/answer")
+          grep -Fx "$snapshot" "$RUNNER_TEMP/restored"
+      - name: Exercise the web UI in Chromium
+        env:
+          NAMINSIGHT_UI_URL: http://127.0.0.1:8000
+        run: |
+          uv venv "$RUNNER_TEMP/browser"
+          browser_python="$RUNNER_TEMP/browser/bin/python"
+          uv pip install --python "$browser_python" playwright==1.66.1
+          "$browser_python" -m playwright install --with-deps chromium
+          "$browser_python" tests/browser_smoke.py
+      - name: Remove disposable containers and volumes
+        if: always()
+        run: docker compose down --volumes --remove-orphans
+
+  package:
+    name: Test distributions and generate SBOM and checksums
+    needs: [checks, integration]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.12"
+      - name: Build the wheel from the source distribution
+        run: make build
+      - name: Test the installed wheel outside the checkout
+        run: |
+          uv sync --locked --no-dev --no-install-project
+          uv pip install --python .venv/bin/python --no-deps dist/*.whl
+          uv pip check --python .venv/bin/python
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/.venv/bin/naminsight" demo | tee walkthrough.txt
+          grep -Fx '## 300 đơn vị mẫu' walkthrough.txt
+          grep -F 'exists_in_reconciliation' walkthrough.txt
+      - name: Verify the artifact manifest
+        run: cd dist && sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: naminsight-${{ github.sha }}
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/naminsight.cdx.json
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

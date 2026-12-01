@@ -1,64 +1,101 @@
-# NamInsight: Autonomous Data Analytics Agent System (this project is not finished yet)
+# NamInsight
 
-<div align="center">
-  <img src="https://img.shields.io/badge/LangGraph-Agentic_AI-informational" alt="LangGraph" />
-  <img src="https://img.shields.io/badge/Docker-Sandboxed-blue" alt="Docker" />
-  <img src="https://img.shields.io/badge/Qdrant-Vector_LTM-red" alt="Qdrant" />
-  <img src="https://img.shields.io/badge/Python-3.12-blue" alt="Python 3.12" />
-  <img src="https://img.shields.io/badge/Security-Hardened-success" alt="Security" />
-</div>
+[Tiếng Việt](README.vi.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation](evals/README.md) · [Security](SECURITY.md) · [Release checklist](docs/RELEASE.md)
 
-## Overview
-NamInsight is a compound multi-agent orchestration system designed for secure, autonomous data analytics. Built on **LangGraph** and deployed via **Chainlit**, it delegates complex data analysis tasks across specialized autonomous agents. The system utilizes deterministic safeguards, ephemeral execution sandboxes, and long-term vector memory caching to reliably answer user queries, generate insights from a local PostgreSQL database, and render interactive Python visualizations.
+Ask about orders, buyers and support tickets in Vietnamese or English. Review the proposed metric, filters and SQL. Get a checked aggregate with a table, chart or CSV that you can trace back to the same read.
 
-## System Architecture & Multi-Agent Flow
-The application's core logic operates synchronously across 5 bounded cognitive nodes:
+**1.0.0rc1** is a local, single-operator release candidate. The bundled dataset is synthetic. The default planner works without an API key or a model.
 
-1. **Architect (Planner):** Analyzes the user intent, searches long-term memory for past success patterns, and outputs a strict JSON tool-execution plan. Hardened strictly against jailbreak or system evasion prompt injections.
-2. **Dispatcher (Executor):** Securely evaluates the plan and forwards execution to the requested programmatic tool (SQL, Python, or RAG), explicitly forbidden from unpredictably modifying the Architect's source payload.
-3. **Critic (Evaluator):** Processes tool output to assess success or failure. Reports semantic validation back to the event-loop.
-4. **Retry Manager (Self-Correction):** Triages failed code or SQL queries, initiating an autonomous self-debugging loop up to 3 times before abandoning the execution path.
-5. **Governor (Circuit Breaker):** Monitors deterministic graph iteration limits to definitively halt infinite execution structures and safely exit to the client UI.
+![NamInsight walkthrough showing a bilingual question, SQL approval and verified results](docs/media/walkthrough.gif)
 
-## Engine & Tooling Capabilities
+## Try it
 
-### Secure SQL Engine
-- Parses all incoming queries through `sqlglot` Abstract Syntax Trees (AST) to enforce strict Read-Only (`SELECT`) access control mechanisms.
-- PostgreSQL connections are bound to a least-privilege `naminsight_reader` role, actively stripped of DML/DDL or system catalog (`pg_schema`) exposure capabilities.
+From the repository root, with [uv](https://docs.astral.sh/uv/) and Python 3.12–3.14 available, run the scripted SQLite demo. The first install downloads dependencies.
 
-### Docker-in-Docker Python Sandbox
-- Provisions completely isolated, ephemeral containers dynamically during graph execution to generate data structures or visualization graphics (`matplotlib`, `seaborn`).
-- **Zero-Trust Policy:** Drops all Linux system capabilities (`cap_drop=['ALL']`), severs internal container networking, forces non-root user execution, caps CPU cycles (0.5 cores max), and mounts read-only root filesystems to eradicate arbitrary code execution (ACE).
-
-### Semantic Memory & Qdrant RAG
-- **Long-Term Memory (LTM):** Indexes successful Architect planning pathways directly into a Qdrant cluster using embedded `BAAI/bge-small-en-v1.5`. Strong query matches bypass expansive LLM computation entirely for repetitive tasks, drastically dropping latency.
-- **Decay Pruning:** Periodically cycles LTM entries using mathematical decay weights, proactively preventing cognitive drift on outdated analytical patterns.
-
-## Security & Human-in-the-Loop (HITL)
-NamInsight embraces transparent analytics generation that keeps end-users in strict control of operations.
-- **HITL Verification:** The runtime automatically halts (`interrupt_before`) prior to the Dispatcher node. Users must explicitly authorize any data extraction or programmatic execution directly in the Chainlit UI.
-- **Automated Self-Correction Approval:** While initial tool execution logic requires manual approval, secondary auto-correction retries organically bypass friction layers to ensure background remediation completes correctly and swiftly.
-- **Rate-Limiting:** Front-end Chainlit environments strictly enforce anti-spam connection limits per interactive thread session constraint.
-
-## Local Setup & Deployment
-
-### Prerequisites
-- Docker & Docker Compose
-- [uv](https://docs.astral.sh/uv/) (Extremely fast Python package installer)
-
-### Installation
-1. Clone the repository to your host environment.
-2. Configure active environment credentials inside a root `.env` file (OpenAI/vLLM endpoints).
-3. Execute the standard Docker orchestration manifest:
-
-```bash
-docker-compose up -d --build
+```sh
+uv run --locked naminsight demo
 ```
-*(The workflow implicitly leverages `uv sync --frozen` natively during the target image build sequence, resulting in highly reproducible and lightning-fast package provisioning).*
 
-### Usage
-Instantiate the web application gateway via your browser:
-```text
-http://localhost:8000
+> Tổng giá trị đơn hoàn tất của khách có phiếu hỗ trợ đang mở là bao nhiêu?
+
+**300 sample units.** One buyer has two qualifying orders worth 100 and 200 and three open tickets. A direct join would count each order three times and return 900. NamInsight tests membership with `EXISTS` and reconciles the sum with `IN` in the same statement. The CLI prints a result ID and the checks performed. Only this fixed walkthrough approves itself.
+
+For interactive PostgreSQL and the browser UI, use Docker Compose v2.
+
+```sh
+docker compose up --build --wait
 ```
-Submit analytical questions, ask for cross-table correlations, or prompt the system to "Visualize the customer tier distribution," and interact with the NamInsight execution trace to monitor real-time logic.
+
+Open [127.0.0.1:8000](http://127.0.0.1:8000). Select **Tổng giá trị đơn hàng**, inspect the scope, then choose **Duyệt truy vấn**. Select **Cách tính** for the SQL and checks. Try **Orders by status** in a new chat. Stop with `docker compose down` to retain the demo volumes. For a checkout without containers, `make web` uses the SQLite fixture when no DSN is set.
+
+[Desktop](docs/media/workspace.png) · [Chart and table](docs/media/chart.png) · [Phone](docs/media/mobile.png) · [Database setup, backup and rollback](docs/DATABASE.md)
+
+## Explore the fixture
+
+| Question | Expected result |
+| --- | --- |
+| How many completed orders? | 3 |
+| Bình quân giá trị mỗi đơn hoàn tất? | 266.67 sample units |
+| What percentage of support tickets are resolved? | 25% from 1 of 4 |
+| Plot a bar chart of order counts by status. | Cancelled 1, Completed 3 |
+| So sánh tổng giá trị đơn hoàn tất tháng 1 và tháng 2 năm 2025. | 100 → 700, a change of +600 |
+| How long does it take to resolve a ticket? | Missing ticket timestamps |
+
+The seven [measures](catalog/README.md) cover order count, total value, average per order, average per buyer, distinct buyers, open tickets and resolution rate. Select one grouping, a time range, order status, current tier or a buyer's open-ticket membership as appropriate. Comparisons cover consecutive calendar months. The arithmetic split of a change provides no causal explanation.
+
+**Check the scope before approval.** Unfamiliar phrasing can drop a qualifier or cause a refusal. The verifier checks the selected calculation. It cannot prove that the selection captures every word of a question.
+
+## Use the CLI or web app
+
+```sh
+uv run --locked naminsight --thread sales ask "How many completed orders?"
+uv run --locked naminsight --thread sales history
+```
+
+Type `y` after review. Use `--thread sales show RUN_ID` to read a saved snapshot or `--thread sales resume RUN_ID` to review an interrupted request. A new decision expires after five minutes. In a live chat, `/history` reopens previous results and `/review` replaces the pending prompt. A new browser session has a fresh scope. Use the CLI for durable access after a restart.
+
+## Choose a planner
+
+The source and planner are independent. Configure the local checkout through shell environment variables as shown in [.env.example](.env.example). The supplied Compose profile provisions its own PostgreSQL reader and runs with the demo planner.
+
+| `NAMINSIGHT_MODE` | Configuration | Tested here |
+| --- | --- | --- |
+| `demo` | Default, offline rules | SQLite and PostgreSQL 15 |
+| `local` | `NAMINSIGHT_BASE_URL` and `NAMINSIGHT_MODEL` for an OpenAI-compatible JSON Schema endpoint on loopback or a private IP | Qwen3-4B-Instruct-2507 Q4_K_M via llama.cpp |
+| `cloud` | Explicit HTTPS endpoint, model and `NAMINSIGHT_API_KEY_FILE` | Mock HTTP transport only |
+
+```sh
+NAMINSIGHT_MODE=local NAMINSIGHT_BASE_URL=http://127.0.0.1:8080/v1 \
+NAMINSIGHT_MODEL=qwen-local make web
+```
+
+When needed, model selection can send the original question, reference date and a prior typed selection **before** SQL approval. Result rows stay out of model requests. The server has no sign-in. Keep it on loopback with a trusted operator. Review [data handling](SECURITY.md) before using any other dataset.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Question] --> B[Typed selection]
+    B --> C[Catalog and SQL compiler]
+    C --> D{Approve read?}
+    D -->|Yes| E[Read and verify]
+    D -->|No| F[Stop]
+    E --> G[Result snapshot]
+    G --> H[Answer, table, chart and CSV]
+```
+
+The planner selects a measure. The compiler generates bound SQL over three reviewed views. LangGraph pauses for the exact action. A durable journal records the decision and result. One transient connection error can retry the same read once. The shipped app has no free-form SQL endpoint, Python sandbox or semantic replay of earlier answers.
+
+## Verify a checkout
+
+| Command | Coverage |
+| --- | --- |
+| `make check` | Ruff, formatting and mypy |
+| `make test` | Offline tests without model credentials |
+| `make postgres` | Full suite with a disposable PostgreSQL server on Linux and Podman or Docker |
+| `make eval` | Three trials per language for the synthetic suites |
+| `make build` | Source archive, wheel, Python SBOM and SHA-256 checksums |
+
+Read the [evaluation report](evals/README.md) for first-seen results, failures and regression scores. See the [load test](evals/LATENCY.md) and [120,004-order benchmark](evals/SCALE.md) for measurement boundaries. The [original audit](docs/research/2026-12/README.md) and [design proposal](docs/KE_HOACH_1.0.md) document the starting point.
+
+[Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Apache-2.0](LICENSE)

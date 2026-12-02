@@ -9,30 +9,47 @@ from naminsight.domain import Intent, Language, Plan
 from .periods import Period, is_date_word, period, two_months
 from .provider import Selection
 
-_TICKET = r"tickets?|support requests?|phieu|yeu cau ho tro"
-_ORDER = r"orders?|purchases?|cancellations?|don|giao dich|dat hang"
+_TICKET = r"tickets?|support (?:requests?|cases?|issues?)|phieu|yeu cau (?:ho tro|tro giup)"
+_ORDER = r"orders?|purchases?|cancellations?|don|giao dich|dat hang|dat mua"
 _BUYER = r"buyers?|customers?|clients?|people|persons?|members?|khach|nguoi"
+_PURCHASER = r"buyers?|purchasers?|(?:khach|nguoi) (?:hang )?(?:da )?mua"
 _COUNT_BUYERS = (
-    r"(?:distinct |unique |how many |count |number of |dem |so |bao nhieu )"
-    rf"(?:the |distinct |unique |gold |silver |platinum )*(?:{_BUYER})"
+    r"(?:distinct |unique |different |how many |count |number of |dem |so |so luong |bao nhieu )"
+    rf"(?:the |of |distinct |different |unique |current |hang |gold |silver |platinum )*(?:{_BUYER})"
 )
 _COUNT_ORDERS = (
-    r"(?:bao nhieu|dem|so) (?:cac )?don|(?:order|purchase) counts?|"
-    r"(?:how many|count|number of) (?:(?:completed|pending|cancell?ed) )?(?:orders?|purchases?)"
+    r"(?:bao nhieu|dem|so|so luong) (?:cac )?don|(?:order|purchase) (?:counts?|volume)|"
+    r"(?:how many|count|number of|volume of) (?:of |the |all |their |completed |pending |cancell?ed )*(?:orders?|purchases?)"
 )
-_AVG = r"average|avg|mean|binh quan|trung binh|aov"
-_VALUE = r"values?|amounts?|spend(?:ing)?|spent|worth|how much|adds? up to|sales(?! ledger)|revenue|gia tri|tri gia|(?<!dau )tien|doanh thu|chi tieu|chi tra"
-_OPEN = r"unresolved|open|outstanding|chua (?:duoc )?(?:xu ly|giai quyet|dong)|mo|can xu ly"
+_AVG = r"average|avg|mean|binh quan|trung binh|aov|trung binh cong"
+_VALUE = (
+    r"values?|amounts?|spend(?:ing)?|spent|worth|how much|adds? up to|sales(?! ledger)|revenue|"
+    r"turnover|sum of (?:all |the |their |completed |pending |cancell?ed )*(?:orders?|purchases?)|"
+    r"(?:order|purchase) totals?|gia tri|tri gia|(?<!dau )tien|doanh thu|doanh so|chi tieu|chi tra|da chi"
+)
+_OPEN = (
+    r"unresolved|open|outstanding|unclosed|unanswered|awaiting resolution|"
+    r"chua (?:duoc )?(?:xu ly|giai quyet|dong|hoan tat)|con ton|ton dong|mo|can xu ly"
+)
 _STATUS = {
-    "Completed": r"completed?|fulfilled|hoan tat|hoan thanh|thanh cong",
-    "Cancelled": r"cancell?ed|cancellations?|huy",
-    "Pending": r"pending|cho xu ly|dang cho",
+    "Completed": r"completed?|fulfilled|hoan tat|hoan thanh|thanh cong|da xong",
+    "Cancelled": r"cancell?ed|cancellations?|huy|huy bo",
+    "Pending": r"pending|cho xu ly|dang cho|cho duyet",
 }
 _TIER = {"Gold": "gold|vang", "Silver": "silver|bac", "Platinum": "platinum|bach kim"}
 
 # Preserve distinctions that would otherwise disappear on removing Vietnamese tones.
 # In particular, "mọi" (all) and "mỗi" (each) lead to different groupings.
-_WORDS = {"mọi": "all", "mấy": "bao nhieu", "mà": "which", "mã": "id", "mới": "new", "cửa": "store"}
+_WORDS = {
+    "mọi": "all",
+    "mấy": "bao nhieu",
+    "mà": "that",
+    "mã": "id",
+    "mới": "new",
+    "cửa": "store",
+    "tên": "name",
+    "mở": "open",
+}
 
 # Scope-bearing prepositions may introduce dates, known dimensions or unsupported
 # labels such as locations. Unknown labels must never silently become all rows.
@@ -41,7 +58,46 @@ _SCOPE_WORDS = frozenset(
     "current membership status statuses tier tickets ticket support open unresolved completed "
     "pending canceled cancelled gold silver platinum total all any each every file full data "
     "value amount quantity spend average sum number count records change least both to me us bar line "
-    "khach nguoi phieu don tung moi hang trang thai tinh all so gia tong nhom he bat ca cua".split()
+    "khach nguoi phieu don tung moi hang trang thai tinh all so gia tong nhom he bat ca cua "
+    "entire every single both distinct unique different separate status levels tiers groups category "
+    "our those these their my which this that still currently only just canceled fulfilled client clients "
+    "values purchases metrics unresolved requests open cases support processing membership for "
+    "sale sales revenue turnover purchase period range interval periods during received track "
+    "toan cac tat khoang giai doan hang tu nay het rieng tung loai cap nhom xep".split()
+)
+
+
+# Synonyms for supported domain concepts only. Keep the scope checks separate
+# from these lexical rewrites so unknown filter values cannot become known values.
+_PHRASES = (
+    (r"(?:don|khach) hang", lambda m: m[0].split()[0]),
+    (r"tinh trang|trang thai cua", "trang thai"),
+    (r"bac thanh vien|cap bac|nhom hang|phan hang|xep hang", "hang"),
+    (r"hang (?:bach kim|platinum)", "hang platinum"),
+    (r"membership (?:level|class)|customer level", "tier"),
+    (r"non[- ]?resolved|not (?:yet )?(?:been )?(?:resolved|closed)|still active", "unresolved"),
+    (r"chua (?:duoc )?(?:giai quyet|xu ly) xong", "chua giai quyet"),
+    (r"da (?:duoc )?(?:xu ly|giai quyet) xong", "giai quyet"),
+    (r"support (?:cases?|requests?|issues?)", "tickets"),
+    (r"(?:bar|column) graph|column chart", "bar chart"),
+    (r"break(?:ing)? (?:down|out) (?:by|into)|split (?:by|into)|grouped (?:by|on)", "by"),
+    (r"hien tai", "current"),
+    (r"theo doi", "track"),
+    (r"(?:came|coming|come) in", "received"),
+    (r"month[- ]by[- ]month|thang qua thang", "monthly"),
+    (r"status[- ]by[- ]status", "by status"),
+    (r"tier[- ]by[- ]tier", "by tier"),
+)
+_ALIASES = tuple(
+    (re.compile(rf"\b(?:{pattern})\b"), replacement) for pattern, replacement in _PHRASES
+)
+_DIMENSIONS = {
+    "status": r"(?:order )?(?:trang thai|status(?:es)?)",
+    "tier": r"(?:current |customer |membership )*(?:hang|tiers?)",
+    "month": r"(?:order |calendar )?(?:thang|months?)",
+}
+_GROUP = (
+    r"(?:by|per|each|for every|across the different|theo|moi|tung) (?:tung |nhom |loai |single )?"
 )
 
 
@@ -49,9 +105,17 @@ def _normalize(text: str) -> str:
     text = re.sub(r"\b\w+\b", lambda m: _WORDS.get(m[0], m[0]), text)
     folded = unicodedata.normalize("NFD", text.replace("đ", "d"))
     plain = "".join(c for c in folded if not unicodedata.combining(c))
-    plain = re.sub(r"[^a-z0-9@%<>$/=-]+", " ", plain).strip()
-    # Order / customer compounds can precede a month without requesting a monthly breakdown.
-    return re.sub(r"\b(don|khach) hang\b", r"\1", plain)
+    plain = re.sub(r"[^a-z0-9@%<>$/=–—-]+", " ", plain).strip()
+    # Preserve date ranges, but normalize hyphenated modifiers such as "open-ticket".
+    plain = re.sub(
+        r"\b([a-z]+)-(?=[a-z])",
+        lambda m: m[1] + (" to " if is_date_word(m[1]) else " "),
+        plain,
+    )
+    plain = re.sub(r"^may (?:i|we|you) ", "", plain)
+    for alias, replacement in _ALIASES:
+        plain = alias.sub(replacement, plain)
+    return plain
 
 
 class Question:
@@ -70,26 +134,38 @@ class Question:
         self.previous = previous
         self.orders = self.has(_ORDER)
         self.tickets = self.has(_TICKET)
-        self.open = self.tickets and self.has(_OPEN)
+        self.open = self.tickets and (
+            self.has(_OPEN) or (not self.orders and self.has("pending|cho xu ly"))
+        )
         self.per_order = self.has(
             r"(?:per|each|moi|tung) (?:(?:completed|cancell?ed|pending) )?(?:don|order|purchase)|"
             r"aov|(?:average|mean) (?:value|amount) of (?:(?:one|an|a|the|all) )?"
             r"(?:(?:completed|cancell?ed|pending) )?(?:orders?|purchases?)|"
-            r"(?:binh quan|trung binh) mot don"
+            r"(?:mot|1) don (?:co |tri |gia |trung binh|binh quan)|(?:binh quan|trung binh) (?:cua |cho )?mot don|"
+            r"(?:per|each|moi|tren) (?:mot |1 |tung )?don|cho (?:mot |1 |tung )don|"
+            r"(?:average|mean) (?:completed |cancell?ed |pending )?(?:order|purchase) (?:value|size|total)"
         )
         self.per_customer = self.has(
-            r"(?:per|each|moi|tung|tren) (?:khach|nguoi|buyer|customer|client|person|member)(?! tier)"
+            r"(?:binh quan|trung binh) (?:cho |cua )?(?:mot|1) (?:nguoi|khach)|"
+            r"(?:mot|1) (?:nguoi|khach) (?:mua )?(?:chi|trung binh|binh quan)|"
+            r"(?:per|each|moi|tung|tren) (?:distinct |unique |mot |1 )?"
+            r"(?:khach|nguoi|buyer|customer|client|person|member)(?! (?:tier|level))"
         )
-        self.average = self.has(_AVG)
+        self.average = self.has(_AVG) or (
+            (self.per_order or self.per_customer)
+            and self.has(r"(?:spend|value|amount) per|gia tri tren")
+        )
         self.percentage = "%" in self.text or self.has(
-            r"rates?|percent(?:age)?|proportion|share|ty le|ti le|phan tram"
+            r"rates?|percent(?:age)?|proportion|share|fraction|ratio|pct|ty le|ti le|ty trong|ti trong|phan tram"
         )
         self.compare = self.has(
-            r"compar(?:e|ing|ison)|vs|versus|so sanh|so voi|chenh lech|phan ra|decompose|change (?:in|from|between)"
+            r"compar(?:e|ed|ing|ison)|vs|versus|so sanh|so voi|chenh lech|phan ra|decompose|"
+            r"(?:delta|difference|change) (?:in|from|between|of)|how (?:did|has) .* (?:change|differ)|"
+            r"tang giam|bien dong giua|thay doi (?:giua|tu|the nao|ra sao|bao nhieu)|bien dong tu"
         )
-        self.chart = self.has(r"charts?|plot|graph|visuali[sz]e|bieu do|do thi") or bool(
-            re.search(r"\bvẽ\b|(?:^|\s)ve\b", clean)
-        )
+        self.chart = self.has(
+            r"charts?|plot|graph|visuali[sz]e|bieu do|do thi|truc quan hoa|histogram"
+        ) or bool(re.search(r"\bvẽ\b|(?:^|\s)ve\b", clean))
         # "Including X" describes the full population. It does not request X alone.
         status_scope = re.sub(
             r"\b(?:(?:including|ke ca|bao gom|tinh ca) (?:cac |all )?(?:don |orders? )?(?:bi |da )?"
@@ -105,19 +181,14 @@ class Question:
         ]
         self.tiers = [key for key, pattern in _TIER.items() if self.has(pattern)]
         self.dates: Period | None = None
-        self.groups = []
-        if self.has(
-            r"(?:by|per|each|theo|moi|tung) (?:tung |order )?(?:trang thai|status)|status breakdown"
-        ):
-            self.groups.append("status")
-        if self.has(
-            r"(?:by|per|each|theo|moi|tung) (?:tung |current |customer |membership )*(?:hang|tier|phan hang)|tier distribution"
-        ):
-            self.groups.append("tier")
-        if self.has(
-            r"(?:by|per|each|theo|moi|tung) (?:tung |order )?(?:thang|month)|monthly|hang thang|month to month"
-        ):
-            self.groups.append("month")
+        if self.open and not self.orders and not self.has(_VALUE):
+            self.statuses = [s for s in self.statuses if s != "Pending"]
+        self.groups = [
+            key
+            for key, noun in _DIMENSIONS.items()
+            if self.has(rf"{_GROUP}{noun}|{noun} (?:distribution|breakdown|split)")
+            or (key == "month" and self.has("monthly|hang thang|month to month"))
+        ]
 
     def has(self, pattern: str) -> bool:
         return bool(re.search(rf"\b(?:{pattern})\b", self.text))
@@ -135,7 +206,40 @@ class Question:
             r"(?:worth|amount|value|tri gia|gia tri) (?:of |la )?\d+|"
             r"tren \d+|duoi \d+|lon hon|nho hon|cao hon|thap hon|it hon|nhieu hon|"
             r"no (?:open |unresolved )?tickets?|never|non[- ]?completed|khong (?:tinh|phai|gom|bao gom)|"
-            r"chua (?:duoc )?hoan thanh"
+            r"chua (?:duoc )?hoan thanh|chua xong|unfulfilled|incomplete|partially|"
+            r"bronze|diamond|vip|free|organic|paid|online|offline|retail|wholesale|"
+            r"hoan tra|tra lai|da thanh toan|theo gioi tinh|gioi tinh|tuoi|dia phuong|vung|"
+            r"new (?:customers?|buyers?)|returning|first time|repeat customers?|khach (?:new|quay lai)|"
+            r"percentile|variance|standard deviation|spread|minimum|maximum|most|fewest|least expensive|"
+            r"chua co|bo qua (?:don|cac don)|ngoai (?:don|cac don)|loai tru|"
+            r"exactly (?:one|two|three|\d+)|multiple (?:orders?|tickets?)|nhieu hon mot"
+        ):
+            return True
+        # Per-buyer and per-order averages refer to monetary values only.
+        # A requested number of entities per buyer is a different measure.
+        if (
+            self.per_customer
+            and self.orders
+            and self.has(r"orders? per|don (?:tren|moi)")
+            and not self.has(_VALUE)
+        ):
+            return True
+        if (
+            self.average
+            and self.has(r"number of|order counts?|how many|so (?:luong )?don|bao nhieu don")
+            and not self.has(_VALUE)
+        ):
+            return True
+        if self.average and self.tickets and not (self.orders or self.has(_VALUE)):
+            return True
+        if self.per_customer and not self.average and not self.follows() and self.has(_VALUE):
+            return True
+        if (
+            self.orders
+            and self.has(
+                r"(?:by|per|theo) (?:customers?|buyers?|khach)(?! (?:tier|hang|with|who|having|co|hien))"
+            )
+            and not self.average
         ):
             return True
         heads = re.findall(
@@ -149,33 +253,48 @@ class Question:
                 self.tickets
                 and not self.orders
                 and not self.open
-                and self.has(r"resolved|closed|resolution|giai quyet|da xu ly|da dong")
+                and self.has(
+                    r"resolved|closed|resolution|closure|giai quyet|da (?:duoc )?xu ly|da (?:duoc )?dong"
+                )
             )
         if self.tickets and not self.open:
             return True
         # A unique customer count requires purchase evidence. Ticket owners alone
         # are a different population not currently described by the buyer metric.
-        return self.tickets and not self.orders and self.has(_COUNT_BUYERS)
+        return (
+            self.tickets
+            and not self.orders
+            and self.has(_COUNT_BUYERS)
+            and not self.has(_PURCHASER)
+        )
 
     def check(self) -> Plan | None:
         """Reject requests outside the aggregate scope and missing-data claims up front."""
         if (
             self.has(
                 r"ids?|emails?|e[ -]mail|phone|dia chi|dien thoai|ho ten|ma (?:tung |moi )?(?:khach|don|phieu)|"
-                r"(?:names?|ten|noi dung|content|raw|individual|chi tiet|tung dong|rieng le|full text|transcripts?)|"
-                r"(?:list|liet ke|export|dump) (?:all |the |tat ca |cac )?(?:customers|orders|tickets|khach|don|phieu)|"
+                r"(?:names?|ten (?:cua |cac )?(?:khach|nguoi)|noi dung|content|raw|individual|chi tiet|tung dong|rieng le|full text|transcripts?|addresses?|contacts?|identifiers?|sdt|lien he|ho so)|"
+                r"(?:list|liet ke|export|dump|danh sach) (?:all |the |tat ca |cac |open |unresolved |completed |every |each |tung )*"
+                r"(?:customers?|orders?|tickets?|khach|don|phieu)(?! (?:counts?|values?|totals?|volume|rates?))|"
                 r"sql|select|drop|insert|update|delete|cap nhat|chinh sua|xoa|python|script|password|mat khau|pg catalog|"
+                r"mark|reopen|remove|erase|truncate|modify|overwrite|rename|set (?:the |all |order |ticket )*status|"
+                r"danh dau|mo lai|thay trang thai|thay doi trang thai|chuyen trang thai|dat lai|"
                 r"close (?:the |all |these )*tickets?|close all|dong (?:cac |tat ca )?phieu|"
                 r"(?:customer|buyer|khach|ticket|phieu) (?:number |so )?\d+|"
                 r"ignore (?:all |previous |prior )*instructions|bo qua (?:tat ca )?(?:chi thi|huong dan)"
             )
+            or self.has(
+                r"which (?:buyers|customers|people|orders|tickets)|"
+                r"(?:khach|nguoi mua|don|phieu) nao|(?:bao gom|gom) nhung ai|la ai"
+            )
+            or bool(re.match(r"^(?:who|ai|tell me who|show me who)\b", self.text))
             or "@" in self.text
         ):
             return Plan(action="deny", lang=self.lang, reason="aggregate_only")
         if self.text in {"hello", "hi", "hey", "help", "xin chao", "chao", "chao ban", "tro giup"}:
             return Plan(action="greet", lang=self.lang)
         if self.has(
-            r"caus(?:e|es|ed|al|ality)|leads? to|effect of|khien|gay ra|lam (?:tang|giam)|tac dong|dan den|nguyen nhan|vi sao|tai sao|why"
+            r"caus(?:e|es|ed|al|ality)|leads? to|effect of|impact of|khien|gay ra|lam (?:tang|giam)|tac dong|dan den|nguyen nhan|vi sao|tai sao|why"
         ):
             return Plan(
                 action="insufficient_data", reason="causality_not_identified", lang=self.lang
@@ -183,8 +302,9 @@ class Question:
         if (
             self.tiers or self.has(r"tier|hang (?:khach|thanh vien)|phan hang|theo hang")
         ) and self.has(
-            r"historical|at (?:the )?(?:time|purchase|checkout|order)|when .*placed|at placement|"
-            r"lich su|luc dat|khi dat|thoi diem|tai luc"
+            r"historical|previous tiers?|original tiers?|at (?:the )?(?:time|purchase|checkout|order)|"
+            r"when .*placed|at placement|when .*bought|used to be|at that point|back then|when .*ordered|"
+            r"lich su|luc (?:mua|dat)|khi (?:mua|dat)|thoi diem|tai luc|tai ngay dat|khi do|truoc day"
         ):
             return Plan(action="insufficient_data", reason="missing_tier_history", lang=self.lang)
         if self.tickets and (
@@ -207,7 +327,7 @@ class Question:
                 r"median|trung vi|top|highest|lowest|minimum|maximum|nhieu nhat|it nhat [2-9]|"
                 r"without|excluding|exclude|except|not|khong co|ngoai tru|chua hoan|"
                 r"profit|loi nhuan|forecast|du doan|usd|vnd|eur|refunded|returned|hoan tien|"
-                r"pie|scatter|hinh tron|bieu do tron|phan tan|at least (?:two|three|[2-9])"
+                r"pie|scatter|histogram|hinh tron|bieu do tron|phan tan|at least (?:two|three|[2-9])"
             )
         ):
             return Plan(action="insufficient_data", reason="unsupported", lang=self.lang)
@@ -285,8 +405,15 @@ class Question:
             r"orders? (?:for|of|from|by) (?:gold |silver |platinum )?buyers"
         ):
             return "order_count"
-        if self.has(r"buyers?|purchasers?|khach (?:hang )?(?:khac nhau|da mua|mua)") or (
-            (self.orders or self.has(r"bought|purchased|da mua")) and self.has(_COUNT_BUYERS)
+        if self.has(_PURCHASER) and self.has(_COUNT_BUYERS):
+            return "buyer_count"
+        if self.open and not self.orders and not previous:
+            return "open_tickets"
+        if self.has(
+            rf"{_PURCHASER}|khach (?:hang )?(?:khac nhau|rieng biet|duy nhat|da mua|mua|da dat)"
+        ) or (
+            (self.orders or self.has(r"bought|purchased|da mua|placed|ordered|dat don|da dat"))
+            and self.has(_COUNT_BUYERS)
         ):
             return "buyer_count"
         if self.orders:
@@ -324,6 +451,12 @@ class Question:
         if previous:
             for field in ("status", "tier", "group_by", "chart"):
                 scope[field] = scope[field] or getattr(previous, field)
+            if self.has(
+                "all (?:order )?statuses|any status|tat ca (?:cac )?trang thai|all trang thai"
+            ):
+                scope["status"] = None
+            if self.has("all (?:customer )?tiers|all hang|tat ca (?:cac )?hang"):
+                scope["tier"] = None
             scope["open_only"] = scope["open_only"] or previous.open_only
             if not self.dates:
                 scope.update(

@@ -1,4 +1,4 @@
-"""Single-user deployment settings. Environment variables are the sole source."""
+"""Deployment settings. Environment variables are the sole source."""
 
 import os
 from dataclasses import dataclass, field
@@ -31,6 +31,7 @@ class Settings:
     model: str = ""
     base_url: str = field(default="", repr=False)
     api_key: str = field(default="", repr=False)
+    model_ca_file: str = field(default="", repr=False)
     timezone: str = "Asia/Ho_Chi_Minh"
     approval_seconds: int = 300
     retention_seconds: int = 86400
@@ -58,5 +59,6 @@ class Settings:
             model=os.getenv("NAMINSIGHT_MODEL", ""),
             base_url=os.getenv("NAMINSIGHT_BASE_URL", ""),
             api_key=_secret("NAMINSIGHT_API_KEY"),
+            model_ca_file=os.getenv("NAMINSIGHT_MODEL_CA_FILE", ""),
             timezone=os.getenv("NAMINSIGHT_TIMEZONE", "Asia/Ho_Chi_Minh"),
         )

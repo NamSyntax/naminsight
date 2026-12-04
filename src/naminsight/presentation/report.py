@@ -11,6 +11,15 @@ from naminsight.domain import Cell, DataError
 
 PAGE_SIZE = 10
 MESSAGES = {
+    "web_login_required": (
+        "Hãy đăng nhập qua giao diện web.",
+        "Web account mode is active. Please sign in through the web app.",
+    ),
+    "authentication_required": ("Hãy đăng nhập lại.", "Please sign in again."),
+    "role_restricted": (
+        "Tài khoản xem chỉ được đếm đơn theo thời gian và trạng thái.",
+        "Viewers can count orders by date and status only.",
+    ),
     "missing_schema": (
         "Nguồn dữ liệu thiếu cột hoặc kiểu dữ liệu cần thiết.",
         "Check the view columns and types for this measure.",

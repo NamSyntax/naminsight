@@ -13,6 +13,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
 
+from naminsight.access import AccessPolicy
 from naminsight.adapters.database import Database, open_database
 from naminsight.adapters.journal import Journal, connect
 from naminsight.analytics import Catalog, compile_query, load_catalog, verify
@@ -50,7 +51,9 @@ class Service:
         planner: Planner,
         journal: Journal,
         saver: AsyncSqliteSaver,
+        access: AccessPolicy | None = None,
     ):
+        self.access = access
         self.settings = settings
         self.db = db
         self.catalog = catalog
@@ -72,11 +75,32 @@ class Service:
                 settings.mode,
                 settings.model,
                 settings.base_url,
+                settings.model_ca_file,
                 settings.timezone,
                 catalog.model_dump_json(),
             )
         )
+        if self.access:
+            namespace += "|" + self.access.version
         self.policy = hashlib.sha256(namespace.encode()).hexdigest()
+
+    def _authorize(self, scope: Scope, intent: Intent | None = None) -> None:
+        if not self.access:
+            return
+        if intent is None:
+            self.access.role(scope.actor)
+        elif not self.access.permits(scope.actor, intent):
+            raise DataError("role_restricted")
+
+    def can_export(self, scope: Scope, run: Run) -> bool:
+        """CSV is a separate permission from displaying a verified aggregate."""
+        return (
+            run.scope == scope
+            and bool(run.evidence)
+            and run.keep_until > time.time()
+            and self._current(run).status == "succeeded"
+            and (not self.access or self.access.role(scope.actor) == "analyst")
+        )
 
     async def purge(self) -> None:
         self._last_purge = time.monotonic()
@@ -109,6 +133,7 @@ class Service:
             self._busy.discard(scope)
 
     def _current(self, run: Run) -> Run:
+        self._authorize(run.scope, run.plan.intent)
         if run.policy != self.policy:
             raise DataError("policy_changed")
         now = time.time()
@@ -122,9 +147,11 @@ class Service:
         return run
 
     async def get(self, scope: Scope, run_id: str) -> Run:
+        self._authorize(scope)
         return self._current(await self.journal.get(scope, run_id))
 
     async def history(self, scope: Scope, limit: int = 10) -> list[Run]:
+        self._authorize(scope)
         recent = await self.journal.recent(scope, min(max(limit, 1), 50))
         return [self._current(run) for run in recent if run.policy == self.policy]
 
@@ -151,6 +178,14 @@ class Service:
                     plan = await self.planner.plan(
                         question, previous.plan.intent if previous else None, today
                     )
+                    if (
+                        plan.intent
+                        and self.access
+                        and not self.access.permits(scope.actor, plan.intent)
+                    ):
+                        plan = plan.model_copy(
+                            update={"action": "deny", "reason": "role_restricted", "intent": None}
+                        )
                     reason = plan.reason
                     if plan.action == "analyze":
                         if not plan.intent:
@@ -225,6 +260,7 @@ class Service:
 
     async def decide(self, scope: Scope, run_id: str, fingerprint: str, decision: Decision) -> Run:
         """Claim a snapshot exactly once, then resume only its matching checkpoint."""
+        self._authorize(scope)
         if decision not in ("approve", "reject", "expire", "cancel"):
             raise DataError("invalid_decision")
         async with self._limit(scope) as queued:
@@ -297,6 +333,7 @@ class Service:
             await self.journal.replace(run, run.model_copy(update=updates))
 
     def _check(self, run: Run, action: Action, intent: Intent, fingerprint: str) -> None:
+        self._authorize(run.scope, intent)
         expected = compile_query(self.catalog, intent, self.db.dialect, self.missing)
         if (
             run.status != "running"
@@ -358,10 +395,12 @@ class Service:
 
 
 @asynccontextmanager
-async def open_service(settings: Settings | None = None) -> AsyncIterator[Service]:
+async def open_service(
+    settings: Settings | None = None, *, access: AccessPolicy | None = None
+) -> AsyncIterator[Service]:
     cfg = settings or Settings.from_env()
     async with AsyncExitStack() as stack:
-        planner = Planner(cfg.mode, cfg.base_url, cfg.model, cfg.api_key)
+        planner = Planner(cfg.mode, cfg.base_url, cfg.model, cfg.api_key, ca_file=cfg.model_ca_file)
         stack.push_async_callback(planner.close)
         db = await open_database(cfg.dsn or None)
         stack.push_async_callback(db.close)
@@ -370,7 +409,14 @@ async def open_service(settings: Settings | None = None) -> AsyncIterator[Servic
         connection = await connect(cfg.state)
         stack.push_async_callback(connection.close)
         service = Service(
-            cfg, db, catalog, missing, planner, Journal(connection), AsyncSqliteSaver(connection)
+            cfg,
+            db,
+            catalog,
+            missing,
+            planner,
+            Journal(connection),
+            AsyncSqliteSaver(connection),
+            access,
         )
         await service.purge()
         yield service

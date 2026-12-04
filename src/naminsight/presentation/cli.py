@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import os
 import sys
 
 from naminsight.application.runs import Run, Scope
@@ -21,6 +22,10 @@ def _display(run: Run, catalog) -> int:
 
 async def run_cli(args: argparse.Namespace) -> int:
     demo = args.command == "demo"
+    if not demo and (
+        "NAMINSIGHT_USERS_FILE" in os.environ or "NAMINSIGHT_READERS_DIR" in os.environ
+    ):
+        raise DataError("web_login_required")
     settings = Settings() if demo else Settings.from_env()
     scope = Scope(actor="local-cli", thread=args.thread)
     async with open_service(settings) as app:

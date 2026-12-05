@@ -117,13 +117,30 @@ jobs:
           uv pip install --python "$browser_python" playwright==1.66.1
           "$browser_python" -m playwright install --with-deps chromium
           "$browser_python" tests/browser_smoke.py
+          CONTAINER_ENGINE=docker scripts/postgres_test.sh "$browser_python" tests/browser_multiuser.py
       - name: Remove disposable containers and volumes
         if: always()
         run: docker compose down --volumes --remove-orphans
 
+  inference:
+    name: Qwen over HTTPS on the runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Verify model hashes, trusted TLS, failed auth and live selections
+        run: scripts/model_https.sh
+
   package:
     name: Test distributions and generate SBOM and checksums
-    needs: [checks, integration]
+    needs: [checks, integration, inference]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

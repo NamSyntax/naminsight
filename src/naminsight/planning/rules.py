@@ -138,7 +138,7 @@ class Question:
             self.has(_OPEN) or (not self.orders and self.has("pending|cho xu ly"))
         )
         self.per_order = self.has(
-            r"(?:per|each|moi|tung) (?:(?:completed|cancell?ed|pending) )?(?:don|order|purchase)|"
+            r"(?:per|each|moi|tung) (?:(?:completed|cancell?ed|pending) )?(?:don|order|purchase)(?! (?:status|month|date|trang thai))|"
             r"aov|(?:average|mean) (?:value|amount) of (?:(?:one|an|a|the|all) )?"
             r"(?:(?:completed|cancell?ed|pending) )?(?:orders?|purchases?)|"
             r"(?:mot|1) don (?:co |tri |gia |trung binh|binh quan)|(?:binh quan|trung binh) (?:cua |cho )?mot don|"
@@ -161,19 +161,20 @@ class Question:
         self.compare = self.has(
             r"compar(?:e|ed|ing|ison)|vs|versus|so sanh|so voi|chenh lech|phan ra|decompose|"
             r"(?:delta|difference|change) (?:in|from|between|of)|how (?:did|has) .* (?:change|differ)|"
-            r"tang giam|bien dong giua|thay doi (?:giua|tu|the nao|ra sao|bao nhieu)|bien dong tu"
+            r"tang giam|bien dong giua|thay doi (?:(?:the nao|ra sao|bao nhieu) )?(?:giua|tu|so voi)|bien dong tu"
         )
         self.chart = self.has(
             r"charts?|plot|graph|visuali[sz]e|bieu do|do thi|truc quan hoa|histogram"
         ) or bool(re.search(r"\bvẽ\b|(?:^|\s)ve\b", clean))
         # "Including X" describes the full population. It does not request X alone.
         status_scope = re.sub(
-            r"\b(?:(?:including|ke ca|bao gom|tinh ca) (?:cac |all )?(?:don |orders? )?(?:bi |da )?"
+            r"\b(?:(?:including|also counting|ke ca|bao gom(?: ca)?|tinh ca) (?:cac |all )?(?:don |orders? )?(?:bi |da )?"
             r"(?:cancell?ed|cancellations?|huy|completed|pending|hoan tat|dang cho)|"
-            r"(?:cancell?ed|cancellations?|completed|pending) (?:orders? )?included)\b",
+            r"(?:cancell?ed|cancellations?|completed|pending) (?:orders? )?(?:included|too|as well))\b",
             "",
             self.text,
         )
+        self.includes_status = status_scope != self.text
         self.statuses = [
             key
             for key, pattern in _STATUS.items()
@@ -451,7 +452,7 @@ class Question:
         if previous:
             for field in ("status", "tier", "group_by", "chart"):
                 scope[field] = scope[field] or getattr(previous, field)
-            if self.has(
+            if self.includes_status or self.has(
                 "all (?:order )?statuses|any status|tat ca (?:cac )?trang thai|all trang thai"
             ):
                 scope["status"] = None

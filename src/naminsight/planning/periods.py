@@ -150,8 +150,6 @@ def period(text: str, today: date, compare: bool) -> Period | None:
     text = re.sub(rf"\b({_MONTH_WORD})[-–—](?=[a-z])", r"\1 to ", text)
     text = re.sub(r"(?<=\d)[–—](?=\d)", " to ", text)
     text = re.sub(r"(?<=\d) - (?=\d)", " to ", text)
-    if re.search(r"\b(?:or|hoac)\b", text) and len(_MONTH.findall(text)) > 1:
-        raise ValueError
     if re.search(r"\b(?:before|after|since|until|prior to|sau ngay|truoc ngay|ke tu)\b", text):
         raise ValueError
     prefix = _PREFIX.search(text)
@@ -210,11 +208,18 @@ def period(text: str, today: date, compare: bool) -> Period | None:
         if len(dates) > 2:
             raise ValueError
         begin, finish = min(dates), _shift(max(dates), 1)
+        # A union is representable as one half-open interval only when adjacent.
+        if (
+            len(dates) == 2
+            and re.search(r"\b(or|hoac)\b", text)
+            and (compare or not two_months(begin, finish))
+        ):
+            raise ValueError
         if (
             len(dates) == 2
             and not compare
             and not re.search(r"\b(to|through|den|sang|between|giua)\b", text)
-            and not (two_months(begin, finish) and re.search(r"\b(and|va)\b", text))
+            and not (two_months(begin, finish) and re.search(r"\b(and|va|or|hoac)\b", text))
         ):
             raise ValueError
         return begin, finish

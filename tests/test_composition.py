@@ -71,3 +71,20 @@ async def test_composed_scopes_preserve_every_constraint(metric, status):
 async def test_state_change_is_never_an_aggregate(question):
     plan = await Planner().plan(question)
     assert plan.action == "deny" and not plan.intent and not plan.model_calls
+
+
+async def test_dimension_is_not_a_denominator_and_inclusion_is_not_a_filter():
+    planner = Planner()
+    for group in ("per order status", "for each order status"):
+        plan = await planner.plan(f"Average spend per customer {group}, pending orders included")
+        assert plan.intent == Intent(metric="avg_customer_value", group_by="status")
+    for inclusion in ("bao gồm cả đơn đang chờ", "bao gồm các đơn đã hủy"):
+        plan = await planner.plan(f"Tổng giá trị đơn hàng {inclusion}")
+        assert plan.intent == Intent(metric="order_value")
+
+
+async def test_union_of_months_must_be_contiguous():
+    planner = Planner()
+    plan = await planner.plan("Order count in June or July 2025")
+    assert plan.intent == Intent(metric="order_count", start=date(2025, 6, 1), end=date(2025, 8, 1))
+    assert (await planner.plan("Order count in June or September 2025")).action == "clarify"

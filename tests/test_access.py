@@ -1,9 +1,11 @@
 """Authentication, authorization, review and result ownership checks."""
 
 import argparse
+import asyncio
 import os
 import subprocess
 import sys
+import threading
 from unittest.mock import AsyncMock
 
 import pytest
@@ -167,3 +169,87 @@ def test_bad_auth_config_fails_before_http_listener(tmp_path):
     )
     assert proc.returncode != 0 and "NAMINSIGHT_USERS_FILE" in proc.stderr
     assert "private-data-in-config" not in proc.stdout + proc.stderr
+
+
+@pytest.mark.parametrize("root", ["working", "configured"])
+def test_credentials_excluded_from_both_public_roots(monkeypatch, tmp_path, directory, root):
+    monkeypatch.chdir(tmp_path)
+    app = tmp_path / "application"
+    monkeypatch.setenv("CHAINLIT_APP_ROOT", str(app))
+    public = (tmp_path if root == "working" else app) / "public"
+    public.mkdir(parents=True)
+    path = public / "accounts.json"
+    with pytest.raises(DataError, match="invalid_accounts"):
+        directory.save(path)
+    assert not path.exists()
+    path.write_text(directory.model_dump_json())
+    path.chmod(0o600)
+    with pytest.raises(DataError, match="invalid_accounts"):
+        Accounts.load(str(path))
+    for name in ("alice", "bob"):
+        target = public / (name + ".dsn")
+        target.write_text("postgresql://reader@db/first")
+        target.chmod(0o600)
+    with pytest.raises(DataError, match="invalid_accounts"):
+        directory.sources(str(public), "")
+
+
+@pytest.mark.parametrize(
+    "uri",
+    [
+        "postgresql://",
+        "postgres://reader@db",
+        "postgresql://db/analytics",
+        "postgresql://reader@/analytics",
+        "postgresql://reader@db/",
+        "postgresql://reader@/analytics?host=",
+        "postgresql://reader@db/%20",
+        "postgresql://reader@db/analytics?user=other",
+        "postgresql://reader@db/analytics?dbname=other",
+    ],
+)
+def test_reader_dsn_requires_explicit_target(tmp_path, directory, uri):
+    for name in ("alice", "bob"):
+        path = tmp_path / (name + ".dsn")
+        path.write_text(uri)
+        path.chmod(0o600)
+    with pytest.raises(DataError, match="invalid_accounts"):
+        directory.sources(str(tmp_path), "")
+
+
+def test_reader_dsn_supports_explicit_socket(tmp_path, directory):
+    uri = "postgresql://reader@/analytics?host=/tmp/demo/socket"
+    for name in ("alice", "bob"):
+        path = tmp_path / (name + ".dsn")
+        path.write_text(uri)
+        path.chmod(0o600)
+    assert list(directory.sources(str(tmp_path), "")) == [uri]
+
+
+async def test_cancelling_sign_in_does_not_release_running_workers(directory, monkeypatch):
+    gate = threading.Event()
+    started = [threading.Event() for _ in range(3)]
+
+    def block(value, salt):
+        started[int(value)].set()
+        assert gate.wait(5)
+        return "wrong"
+
+    monkeypatch.setattr("naminsight.access._derive", block)
+    signin = SignIn(directory)
+
+    async def attempt(i):
+        return await signin.authenticate("alice", str(i))
+
+    first, second = [asyncio.create_task(attempt(i)) for i in range(2)]
+    try:
+        for event in started[:2]:
+            assert await asyncio.to_thread(event.wait, 2)
+        first.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        third = asyncio.create_task(attempt(2))
+        assert not await asyncio.to_thread(started[2].wait, 0.15)
+    finally:
+        gate.set()
+    assert await second is None and await third is None and started[2].is_set()

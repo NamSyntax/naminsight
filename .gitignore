@@ -23,3 +23,8 @@ exports/
 qdrant_data/
 postgres_data/
 evals/out/
+
+# Private account directories and connection files
+*.dsn
+users.json
+*.pem

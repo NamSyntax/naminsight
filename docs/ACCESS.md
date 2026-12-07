@@ -15,7 +15,7 @@ export NAMINSIGHT_USERS_FILE="$HOME/.config/naminsight/users.json"
 make web
 ```
 
-The tool prompts for passwords twice and refuses to overwrite an existing file. Use unique passwords of 15–256 characters. Usernames begin with a lowercase ASCII letter or digit and accept lowercase ASCII letters, digits and `._@+-` up to 64 characters. Keep the account file readable only by the service account. On POSIX systems the app rejects group or world permissions and symbolic links. Missing, empty or malformed account configuration prevents startup.
+The tool prompts for passwords twice and refuses to overwrite an existing file. Use unique passwords of 15–256 characters. Usernames begin with a lowercase ASCII letter or digit and accept lowercase ASCII letters, digits and `._@+-` up to 64 characters. Keep the account file readable only by the service account. On POSIX systems the app rejects group or world permissions and symbolic links. Both account files and reader mappings must stay outside the working directory’s `public/` and the `public/` directory under `CHAINLIT_APP_ROOT`. Missing, empty or malformed account configuration prevents startup.
 
 Open [127.0.0.1:8000](http://127.0.0.1:8000) in separate browser profiles for each user. Use the username as entered above, even if the sign-in screen labels the field “Email”.
 
@@ -38,7 +38,7 @@ export NAMINSIGHT_READERS_DIR="$HOME/.config/naminsight/readers"
 install -d -m 700 "$NAMINSIGHT_READERS_DIR"
 ```
 
-Place the appropriate reader URI in a private file named `<username>.dsn` for **every** account. For this example provision `alice.dsn` and `bob.dsn`. Use mode 0600, verify TLS for remote PostgreSQL, keep URIs out of command arguments and logs, and restart the app with both account environment variables set. Missing mappings, a global DSN combined with a reader directory, or more than eight distinct URIs prevent startup.
+Place the appropriate reader URI in a private file named `<username>.dsn` for **every** account. For this example provision `alice.dsn` and `bob.dsn`. Each URI must explicitly name a reader, database and host, such as `postgresql://reader@db/analytics` or `postgresql://reader@/analytics?host=/run/postgresql` for an absolute Unix socket directory. Do not override the user or database with query parameters. Use mode 0600, verify TLS for remote PostgreSQL, keep URIs out of command arguments and logs, and restart the app with both account environment variables set. Missing mappings, a global DSN combined with a reader directory, or more than eight distinct URIs prevent startup.
 
 The app routes a verified account to a server-owned source. A distinct URI gets a separate policy, service, admission queue and pool of up to five connections. Identical URIs share these resources. The local journal is shared and partitioned by account, thread and policy. Changes to source assignments or permissions invalidate earlier reviews for the affected policy. Database grants must enforce the intended row boundary. A role label alone cannot partition a shared view.
 

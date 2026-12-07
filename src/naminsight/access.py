@@ -10,9 +10,11 @@ import stat
 import time
 from collections import deque
 from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import MappingProxyType
 from typing import Literal
+from urllib.parse import parse_qs, unquote, urlsplit
 from uuid import uuid4
 
 from pydantic import Field, ValidationError, model_validator
@@ -86,14 +88,50 @@ class Account(Contract):
         )
 
 
+def _check_private_target(path: Path) -> None:
+    try:
+        target = path.resolve()
+        roots = (Path.cwd(), Path(os.getenv("CHAINLIT_APP_ROOT", ".")))
+        if any(target.is_relative_to((root / "public").resolve()) for root in roots):
+            raise DataError("invalid_accounts")
+    except (OSError, ValueError, RuntimeError):
+        raise DataError("invalid_accounts") from None
+
+
+def _reader_dsn(raw: bytes) -> str:
+    """Reject incomplete mappings instead of inheriting ambient PostgreSQL defaults."""
+    try:
+        dsn = raw.decode().strip()
+        uri = urlsplit(dsn)
+        query = parse_qs(uri.query, keep_blank_values=True)
+        socket_hosts = query.get("host", [])
+        socket = len(socket_hosts) == 1 and socket_hosts[0].startswith("/")
+        database = unquote(uri.path.removeprefix("/")).strip()
+        if (
+            not dsn.startswith(("postgresql://", "postgres://"))
+            or any(c.isspace() or c == "\x00" for c in dsn)
+            or not unquote(uri.username or "").strip()
+            or not database
+            or "/" in database
+            or uri.fragment
+            or (uri.port is not None and uri.port < 1)
+            or (not uri.hostname and not socket)
+            or (uri.hostname and socket_hosts)
+            or query.keys() & {"user", "database", "dbname"}
+        ):
+            raise DataError("invalid_accounts")
+        return dsn
+    except ValueError:
+        raise DataError("invalid_accounts") from None
+
+
 def _private_file(path: Path, limit: int) -> bytes:
+    _check_private_target(path)
     try:
         info = path.lstat()
         if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
             raise DataError("invalid_accounts")
         if os.name == "posix" and info.st_mode & 0o077:
-            raise DataError("invalid_accounts")
-        if path.resolve().is_relative_to(Path("public").resolve()):
             raise DataError("invalid_accounts")
         return path.read_bytes()
     except (OSError, ValueError, RuntimeError):
@@ -128,20 +166,14 @@ class Accounts(Contract):
             dsn = default_dsn
             if directory is not None:
                 raw = _private_file(Path(directory) / (account.username + ".dsn"), 8192)
-                try:
-                    dsn = raw.decode().strip()
-                except UnicodeError:
-                    raise DataError("invalid_accounts") from None
-                if not dsn.startswith(("postgresql://", "postgres://")):
-                    raise DataError("invalid_accounts")
+                dsn = _reader_dsn(raw)
             groups.setdefault(dsn, {})[account.actor] = account.role
             if len(groups) > 8:
                 raise DataError("too_many_sources")
         return groups
 
     def save(self, path: Path) -> None:
-        if path.resolve().is_relative_to(Path("public").resolve()):
-            raise DataError("invalid_accounts")
+        _check_private_target(path)
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         # Never replace an existing login directory or silently follow a symlink.
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -159,7 +191,9 @@ class SignIn:
     def __init__(self, directory: Accounts):
         self._users = {a.username: a for a in directory.users}
         self._dummy = directory.users[0]
-        self._workers = asyncio.Semaphore(2)
+        # Cancelling an HTTP handler cannot interrupt a running scrypt call.
+        # Count actual worker threads, not the lifetime of the awaiting coroutine.
+        self._workers = ThreadPoolExecutor(max_workers=2, thread_name_prefix="naminsight-login")
         self._attempts: deque[float] = deque()
 
     async def authenticate(self, username: str, password: str) -> Account | None:
@@ -171,8 +205,9 @@ class SignIn:
         self._attempts.append(now)
         account = self._users.get(username)
         record = account or self._dummy
-        async with self._workers:
-            digest = await asyncio.to_thread(_derive, password, record.salt)
+        digest = await asyncio.get_running_loop().run_in_executor(
+            self._workers, _derive, password, record.salt
+        )
         return account if secrets.compare_digest(record.digest, digest) else None
 
 

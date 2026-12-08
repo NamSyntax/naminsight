@@ -1,0 +1,219 @@
+{
+  "suite": "sealed.json",
+  "pairs": 70,
+  "suite_sha256": "809ca739ed7a903c9307c16c7b4662156c144229eca4565f24d8fbcd22bb42a4",
+  "mode": "demo",
+  "model": "",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 1,
+  "pair_agreement": 58,
+  "vi": {
+    "first_pass": 60,
+    "by_group": {
+      "scalar": [
+        23,
+        28
+      ],
+      "grouped": [
+        11,
+        12
+      ],
+      "chart": [
+        6,
+        7
+      ],
+      "compare": [
+        2,
+        3
+      ],
+      "boundary": [
+        18,
+        20
+      ]
+    },
+    "answerable": 50,
+    "answered": 42,
+    "correct_answers": 42,
+    "all_repeats_correct": 42,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.47,
+    "failures": {
+      "fresh-003": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "fresh-007": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "fresh-018": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "fresh-019": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        }
+      ],
+      "fresh-026": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "fresh-032": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "fresh-046": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "fresh-049": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "fresh-053": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "fresh-056": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ]
+    }
+  },
+  "en": {
+    "first_pass": 64,
+    "by_group": {
+      "scalar": [
+        24,
+        28
+      ],
+      "grouped": [
+        12,
+        12
+      ],
+      "chart": [
+        7,
+        7
+      ],
+      "compare": [
+        3,
+        3
+      ],
+      "boundary": [
+        18,
+        20
+      ]
+    },
+    "answerable": 50,
+    "answered": 47,
+    "correct_answers": 46,
+    "all_repeats_correct": 46,
+    "wrong_among_answered": 1,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.07,
+    "failures": {
+      "fresh-005": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count"
+          }
+        }
+      ],
+      "fresh-017": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "fresh-026": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "fresh-028": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "fresh-053": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "fresh-070": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "open_tickets"
+          }
+        }
+      ]
+    }
+  }
+}

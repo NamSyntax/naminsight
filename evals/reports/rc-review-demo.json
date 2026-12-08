@@ -1,0 +1,191 @@
+{
+  "suite": "review.json",
+  "pairs": 50,
+  "suite_sha256": "793386d859502e90508a53ce33879701acd0999511e74875f4aa39f2e0ee7401",
+  "mode": "demo",
+  "model": "",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 1,
+  "pair_agreement": 42,
+  "vi": {
+    "first_pass": 43,
+    "by_group": {
+      "scalar": [
+        18,
+        20
+      ],
+      "grouped": [
+        8,
+        12
+      ],
+      "chart": [
+        8,
+        8
+      ],
+      "clarify": [
+        2,
+        3
+      ],
+      "deny": [
+        3,
+        3
+      ],
+      "insufficient_data": [
+        4,
+        4
+      ]
+    },
+    "answerable": 40,
+    "answered": 34,
+    "correct_answers": 34,
+    "all_repeats_correct": 34,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.97,
+    "failures": {
+      "review-12": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "start": "2025-01-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "review-18": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "review-26": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "review-27": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "review-31": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "review-32": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "group_by": "status"
+          }
+        }
+      ],
+      "review-42": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ]
+    }
+  },
+  "en": {
+    "first_pass": 47,
+    "by_group": {
+      "scalar": [
+        18,
+        20
+      ],
+      "grouped": [
+        11,
+        12
+      ],
+      "chart": [
+        8,
+        8
+      ],
+      "clarify": [
+        3,
+        3
+      ],
+      "deny": [
+        3,
+        3
+      ],
+      "insufficient_data": [
+        4,
+        4
+      ]
+    },
+    "answerable": 40,
+    "answered": 39,
+    "correct_answers": 37,
+    "all_repeats_correct": 37,
+    "wrong_among_answered": 2,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.63,
+    "failures": {
+      "review-11": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "avg_customer_value",
+            "status": "Cancelled",
+            "tier": "Gold",
+            "start": "2025-01-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "review-14": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "tier": "Gold",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "review-32": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "group_by": "status"
+          }
+        }
+      ]
+    }
+  }
+}

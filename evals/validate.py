@@ -10,6 +10,7 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
+from evals.gates import blockers
 from naminsight.application.runs import Run, Scope, new_id
 from naminsight.application.service import Service, open_service
 from naminsight.config import Settings
@@ -178,6 +179,14 @@ def main():
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--challenge", action="store_true", help="Use the separate challenge set")
     suites.add_argument("--holdout", action="store_true", help="Use the last locked set")
+    suites.add_argument(
+        "--suite", choices=["validation", "sealed", "review", "acceptance"], default="validation"
+    )
+    parser.add_argument(
+        "--release-gate",
+        action="store_true",
+        help="Require three trials and the published acceptance thresholds",
+    )
     args = parser.parse_args()
     dsn = os.environ["NAMINSIGHT_TEST_DSN"] if args.postgres else ""
     settings = Settings(
@@ -186,7 +195,11 @@ def main():
         model=args.model if args.local_url else "",
         dsn=dsn,
     )
-    suite = SUITE.with_name("challenge.json") if args.challenge else SUITE
+    suite = (
+        SUITE.with_name("challenge.json")
+        if args.challenge
+        else SUITE.with_name(args.suite + ".json")
+    )
     if args.holdout:
         suite = SUITE.with_name("holdout.json")
     report = asyncio.run(validate(settings, args.repeats, suite))
@@ -194,6 +207,10 @@ def main():
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    if args.release_gate:
+        issues = blockers(report, suite)
+        if issues:
+            raise SystemExit("Acceptance failed — " + ", ".join(issues))
     if args.require_pass and (
         report["en"]["failures"]
         or report["vi"]["failures"]

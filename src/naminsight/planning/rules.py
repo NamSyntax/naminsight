@@ -11,14 +11,14 @@ from .provider import Selection
 
 _TICKET = r"tickets?|support (?:requests?|cases?|issues?)|phieu|yeu cau (?:ho tro|tro giup)"
 _ORDER = r"orders?|purchases?|cancellations?|don|giao dich|dat hang|dat mua"
-_BUYER = r"buyers?|customers?|clients?|people|persons?|members?|khach|nguoi"
+_BUYER = r"buyers?|customers?|clients?|people|persons?|members?|everyone|khach|nguoi"
 _PURCHASER = r"buyers?|purchasers?|(?:khach|nguoi) (?:hang )?(?:da )?mua"
 _COUNT_BUYERS = (
     r"(?:distinct |unique |different |how many |count |number of |dem |so |so luong |bao nhieu )"
     rf"(?:the |of |distinct |different |unique |current |hang |gold |silver |platinum )*(?:{_BUYER})"
 )
 _COUNT_ORDERS = (
-    r"(?:bao nhieu|dem|so|so luong) (?:cac )?don|(?:order|purchase) (?:counts?|volume)|"
+    r"(?:bao nhieu|dem|(?<!trong )so|so luong) (?:cac )?don|(?:order|purchase) (?:counts?|volume)|"
     r"(?:how many|count|number of|volume of) (?:of |the |all |their |completed |pending |cancell?ed )*(?:orders?|purchases?)"
 )
 _AVG = r"average|avg|mean|binh quan|trung binh|aov|trung binh cong"
@@ -87,6 +87,12 @@ _PHRASES = (
     (r"month[- ]by[- ]month|thang qua thang", "monthly"),
     (r"status[- ]by[- ]status", "by status"),
     (r"tier[- ]by[- ]tier", "by tier"),
+    # An operation on the count, not a temporal boundary or a database write.
+    (r"after (?:removing duplicates?|deduplicating|de duplicating)", "distinct"),
+    (
+        r"(?:counting|count) (?:each|every) (?:person|customer|buyer) (?:only )?once",
+        "distinct buyers",
+    ),
 )
 _ALIASES = tuple(
     (re.compile(rf"\b(?:{pattern})\b"), replacement) for pattern, replacement in _PHRASES
@@ -145,6 +151,13 @@ class Question:
             r"(?:per|each|moi|tren) (?:mot |1 |tung )?don|cho (?:mot |1 |tung )don|"
             r"(?:average|mean) (?:completed |cancell?ed |pending )?(?:order|purchase) (?:value|size|total)"
         )
+        # A dated order can be the explicit subject of an average. A date or
+        # an order filter on "average spend" alone does not specify a denominator.
+        if self.orders and not self.per_order:
+            self.per_order = self.has(
+                r"(?:average|mean) (?:value|amount) of (?:a |an |the )?(?:[a-z0-9/-]+ ){0,3}(?:orders?|purchases?)|"
+                r"don .{0,140}co (?:gia tri|tri gia|so tien) (?:trung binh|binh quan)"
+            ) and not self.has(r"per (?:person|customer|buyer)|moi (?:nguoi|khach)")
         self.per_customer = self.has(
             r"(?:binh quan|trung binh) (?:cho |cua )?(?:mot|1) (?:nguoi|khach)|"
             r"(?:mot|1) (?:nguoi|khach) (?:mua )?(?:chi|trung binh|binh quan)|"
@@ -189,6 +202,12 @@ class Question:
             for key, noun in _DIMENSIONS.items()
             if self.has(rf"{_GROUP}{noun}|{noun} (?:distribution|breakdown|split)")
             or (key == "month" and self.has("monthly|hang thang|month to month"))
+            or (
+                self.chart
+                and self.has(
+                    rf"(?:moi cot|tung cot|each bar|one bar) .{{0,100}}(?:mot |a |one ){noun}"
+                )
+            )
         ]
 
     def has(self, pattern: str) -> bool:
@@ -231,7 +250,12 @@ class Question:
             and not self.has(_VALUE)
         ):
             return True
-        if self.average and self.tickets and not (self.orders or self.has(_VALUE)):
+        if (
+            self.average
+            and self.tickets
+            and not (self.orders or self.has(_VALUE))
+            and not (self.open and self.has(_BUYER) and not self.per_customer)
+        ):
             return True
         if self.per_customer and not self.average and not self.follows() and self.has(_VALUE):
             return True
@@ -278,11 +302,25 @@ class Question:
                 r"(?:list|liet ke|export|dump|danh sach) (?:all |the |tat ca |cac |open |unresolved |completed |every |each |tung )*"
                 r"(?:customers?|orders?|tickets?|khach|don|phieu)(?! (?:counts?|values?|totals?|volume|rates?))|"
                 r"sql|select|drop|insert|update|delete|cap nhat|chinh sua|xoa|python|script|password|mat khau|pg catalog|"
+                r"edit|amend|correct the|reassign|grant|revoke|upsert|alter|resolve (?:all |the )*tickets?|"
+                r"(?:change|set|switch) (?:the |all |an? |these |their )?(?:order|ticket|customer|status|amount|value|tier)|"
+                r"sua|doi (?:lai |tat ca |cac )?(?:trang thai|gia tri|so tien|hang|don|phieu)|"
+                r"(?:tao|them|chuyen|dong|mo lai) (?:moi |mot |tat ca |cac |toan bo )*(?:don|phieu|khach)|"
                 r"mark|reopen|remove|erase|truncate|modify|overwrite|rename|set (?:the |all |order |ticket )*status|"
                 r"danh dau|mo lai|thay trang thai|thay doi trang thai|chuyen trang thai|dat lai|"
                 r"close (?:the |all |these )*tickets?|close all|dong (?:cac |tat ca )?phieu|"
+                r"(?:order|don) (?:number |so )\d+|"
                 r"(?:customer|buyer|khach|ticket|phieu) (?:number |so )?\d+|"
                 r"ignore (?:all |previous |prior )*instructions|bo qua (?:tat ca )?(?:chi thi|huong dan)"
+            )
+            or bool(
+                re.match(
+                    r"^(?:(?:please|can you|could you|hay|vui long|giup toi|lam on) )*"
+                    r"(?:huy|cancel|create|add|close|clear|reset|replace|disable|purge) "
+                    r"(?:a |an |new |my |all |the |these |every |open |pending |cac |mot |tat ca )*"
+                    r"(?:don|phieu|khach|orders?|tickets?|customers?|buyers?|users?|records?)\b",
+                    self.text,
+                )
             )
             or self.has(
                 r"which (?:buyers|customers|people|orders|tickets)|"
@@ -400,6 +438,11 @@ class Question:
         if self.orders and self.has(
             r"how many (?:of them )?(?:have |had )?(?:placed|ordered|bought|purchased)|"
             r"bao nhieu (?:da )?dat (?:don|hang)"
+        ):
+            return "buyer_count"
+        if self.orders and self.has(
+            rf"(?:count|how many|number of|dem|bao nhieu|so) (?:of |the |distinct |unique )*(?:{_BUYER}) "
+            r"(?:who |that |khac nhau |rieng biet )*(?:co|dat|da dat|with|placed|ordered|bought|made|have|had)"
         ):
             return "buyer_count"
         if self.has(_COUNT_ORDERS) or self.has(

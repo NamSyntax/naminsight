@@ -88,3 +88,43 @@ async def test_union_of_months_must_be_contiguous():
     plan = await planner.plan("Order count in June or July 2025")
     assert plan.intent == Intent(metric="order_count", start=date(2025, 6, 1), end=date(2025, 8, 1))
     assert (await planner.plan("Order count in June or September 2025")).action == "clarify"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Sửa đơn hàng của tôi",
+        "Đổi trạng thái phiếu thành đã đóng",
+        "Hãy hủy đơn của khách hạng Vàng",
+        "Set the amount on a pending order",
+        "Could you cancel my order?",
+        "Change the order status for Gold customers",
+        "Please close the open tickets",
+        "What is the value of order number 7?",
+    ],
+)
+async def test_mutations_and_individual_records_stop_before_remote_selection(question):
+    parser = Planner("local", "http://127.0.0.1:1/v1", "unused")
+    try:
+        plan = await parser.plan(question)
+        assert plan.action == "deny" and plan.intent is None and plan.model_calls == 0
+    finally:
+        await parser.close()
+
+
+async def test_counts_respect_the_object_and_time_scope():
+    parser = Planner()
+    for subject in ("people", "customers", "buyers"):
+        plan = await parser.plan(
+            f"Count {subject} who placed orders in July 2024 after deduplicating buyers"
+        )
+        assert plan.intent == Intent(
+            metric="buyer_count", start=date(2024, 7, 1), end=date(2024, 8, 1)
+        )
+    assert (
+        await parser.plan("Count customers who placed orders after July 2024")
+    ).action == "clarify"
+    assert (await parser.plan("Count orders for buyers with open tickets")).intent == Intent(
+        metric="order_count", open_only=True
+    )
+    assert (await parser.plan("Vì sao khách hủy đơn?")).action == "insufficient_data"

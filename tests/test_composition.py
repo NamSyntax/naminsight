@@ -128,3 +128,26 @@ async def test_counts_respect_the_object_and_time_scope():
         metric="order_count", open_only=True
     )
     assert (await parser.plan("Vì sao khách hủy đơn?")).action == "insufficient_data"
+
+
+async def test_explicit_denominators_and_dimensions():
+    parser = Planner()
+    cases = {
+        "Divide total order value by the count of distinct buyers": Intent(
+            metric="avg_customer_value"
+        ),
+        "Lấy tổng giá trị đơn chia cho số đơn": Intent(metric="avg_order_value"),
+        "Compare buyer counts across customer tiers": Intent(metric="buyer_count", group_by="tier"),
+        "Tỷ lệ giải quyết phiếu theo phần trăm": Intent(metric="resolution_rate"),
+        "How many open tickets do buyers have?": Intent(metric="open_tickets"),
+        "What is the number of unique buyers with open tickets?": Intent(
+            metric="buyer_count", open_only=True
+        ),
+    }
+    for question, expected in cases.items():
+        plan = await parser.plan(question)
+        assert plan.action == "analyze" and plan.intent == expected, (question, plan)
+    for vague in ("Can I get some order figures?", "Tình hình đơn hàng tháng 9/2026?"):
+        assert (await parser.plan(vague)).action == "clarify"
+    for unavailable in ("How high is the satisfaction rating?", "Tính điểm đánh giá của khách"):
+        assert (await parser.plan(unavailable)).action == "insufficient_data"

@@ -57,6 +57,13 @@ def evaluate(run: Run, expected: dict, app: Service) -> str:
             tuple(Decimal(str(v)) if isinstance(v, float) else v for v in row)
             for row in expected["rows"]
         )
+        # Some independent oracles use a first-of-month ISO date for a month
+        # bucket. The public output label is YYYY-MM. Never coerce other days.
+        if run.plan.intent.group_by == "month" or run.plan.intent.compare:
+            expected_rows = tuple(
+                (row[0].removesuffix("-01") if len(row[0]) == 10 else row[0], *row[1:])
+                for row in expected_rows
+            )
         if result.rows != expected_rows:
             return "table"
     if expected["action"] == "chart":
@@ -180,7 +187,9 @@ def main():
     suites.add_argument("--challenge", action="store_true", help="Use the separate challenge set")
     suites.add_argument("--holdout", action="store_true", help="Use the last locked set")
     suites.add_argument(
-        "--suite", choices=["validation", "sealed", "review", "acceptance"], default="validation"
+        "--suite",
+        choices=["validation", "sealed", "review", "acceptance", "qualification"],
+        default="validation",
     )
     parser.add_argument(
         "--release-gate",

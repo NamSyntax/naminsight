@@ -11,14 +11,14 @@ from .provider import Selection
 
 _TICKET = r"tickets?|support (?:requests?|cases?|issues?)|phieu|yeu cau (?:ho tro|tro giup)"
 _ORDER = r"orders?|purchases?|cancellations?|don|giao dich|dat hang|dat mua"
-_BUYER = r"buyers?|customers?|clients?|people|persons?|members?|everyone|khach|nguoi"
+_BUYER = r"buyers?|purchasers?|customers?|clients?|people|persons?|members?|everyone|khach|nguoi"
 _PURCHASER = r"buyers?|purchasers?|(?:khach|nguoi) (?:hang )?(?:da )?mua"
 _COUNT_BUYERS = (
     r"(?:distinct |unique |different |how many |count |number of |dem |so |so luong |bao nhieu )"
-    rf"(?:the |of |distinct |different |unique |current |hang |gold |silver |platinum )*(?:{_BUYER})"
+    rf"(?:the |of |distinct |different |unique |current |individual |hang |gold |silver |platinum )*(?:{_BUYER})"
 )
 _COUNT_ORDERS = (
-    r"(?:bao nhieu|dem|(?<!trong )so|so luong) (?:cac )?don|(?:order|purchase) (?:counts?|volume)|"
+    r"(?:bao nhieu|dem|(?<!trong )so|so luong|tong so) (?:cac )?don|(?:order|purchase) (?:counts?|volume)|"
     r"(?:how many|count|number of|volume of) (?:of |the |all |their |completed |pending |cancell?ed )*(?:orders?|purchases?)"
 )
 _AVG = r"average|avg|mean|binh quan|trung binh|aov|trung binh cong"
@@ -83,6 +83,14 @@ _PHRASES = (
     (r"break(?:ing)? (?:down|out) (?:by|into)|split (?:by|into)|grouped (?:by|on)", "by"),
     (r"hien tai", "current"),
     (r"theo doi", "track"),
+    (r"theo (?:dang )?phan tram|don vi (?:la )?phan tram", "phan tram"),
+    (r"qua cac thang|across (?:the )?months", "monthly"),
+    (r"(?:tinh|tinh ra) bang phan tram", "phan tram"),
+    (r"(?:in |as )?(?:a )?percentage terms", "percentage"),
+    (
+        r"(?:count|how many) individual (?=(?:(?:gold|silver|platinum) )?(?:buyers|customers|people))",
+        "count distinct ",
+    ),
     (r"(?:came|coming|come) in", "received"),
     (r"month[- ]by[- ]month|thang qua thang", "monthly"),
     (r"status[- ]by[- ]status", "by status"),
@@ -102,9 +110,7 @@ _DIMENSIONS = {
     "tier": r"(?:current |customer |membership )*(?:hang|tiers?)",
     "month": r"(?:order |calendar )?(?:thang|months?)",
 }
-_GROUP = (
-    r"(?:by|per|each|for every|across the different|theo|moi|tung) (?:tung |nhom |loai |single )?"
-)
+_GROUP = r"(?:by|per|each|for every|across(?: the)?(?: different)?|giua cac|theo|moi|tung) (?:tung |nhom |loai |single )?"
 
 
 def _normalize(text: str) -> str:
@@ -164,9 +170,25 @@ class Question:
             r"(?:per|each|moi|tung|tren) (?:distinct |unique |mot |1 )?"
             r"(?:khach|nguoi|buyer|customer|client|person|member)(?! (?:tier|level))"
         )
-        self.average = self.has(_AVG) or (
-            (self.per_order or self.per_customer)
-            and self.has(r"(?:spend|value|amount) per|gia tri tren")
+        # Dividing a sum by the distinct buyer or order count is an explicit mean.
+        quotient = re.search(
+            r"\b(?:chia (?:cho )?|divide .{1,110} by |divided by |/ )"
+            r"(?:(?:the )?(?:number|count) of |so (?:luong )?)"
+            r"(?:distinct |unique |different |cac |gold |silver |platinum )*(\w+)\b",
+            self.text,
+        )
+        if quotient and self.has(_VALUE):
+            denominator = quotient[1]
+            self.per_customer |= bool(re.fullmatch(_BUYER, denominator))
+            self.per_order |= bool(re.fullmatch(_ORDER, denominator))
+        self.per_order |= self.has(r"(?:an? |one )order .{0,80}(?:average|mean) in value")
+        self.average = (
+            self.has(_AVG)
+            or bool(quotient)
+            or (
+                (self.per_order or self.per_customer)
+                and self.has(r"(?:spend|value|amount) per|gia tri tren")
+            )
         )
         self.percentage = "%" in self.text or self.has(
             r"rates?|percent(?:age)?|proportion|share|fraction|ratio|pct|ty le|ti le|ty trong|ti trong|phan tram"
@@ -195,13 +217,26 @@ class Question:
         ]
         self.tiers = [key for key, pattern in _TIER.items() if self.has(pattern)]
         self.dates: Period | None = None
+        self.buyer_subject = (
+            self.has(_PURCHASER)
+            and (
+                self.has(_COUNT_BUYERS)
+                or self.has(
+                    rf"(?:distinct|unique|different|how many) (?:[a-z0-9/-]+ ){{1,3}}(?:{_PURCHASER})"
+                )
+            )
+            and not self.has(
+                r"(?:how many|count|number of) (?:open |unresolved |support )*tickets?|"
+                r"(?:dem|so|bao nhieu) phieu"
+            )
+        )
         if self.open and not self.orders and not self.has(_VALUE):
             self.statuses = [s for s in self.statuses if s != "Pending"]
         self.groups = [
             key
             for key, noun in _DIMENSIONS.items()
             if self.has(rf"{_GROUP}{noun}|{noun} (?:distribution|breakdown|split)")
-            or (key == "month" and self.has("monthly|hang thang|month to month"))
+            or (key == "month" and self.has("monthly|(?<!dat )hang thang|month to month"))
             or (
                 self.chart
                 and self.has(
@@ -209,6 +244,11 @@ class Question:
                 )
             )
         ]
+        if self.compare and any(key in self.groups for key in ("tier", "status")):
+            # Comparing categories on a chart is a grouping. Keep explicit time
+            # comparisons distinct, since they require a two-month decomposition.
+            if not self.has(r"vs|versus|between .*months?|so voi|giua .*thang|from .+ to"):
+                self.compare = False
 
     def has(self, pattern: str) -> bool:
         return bool(re.search(rf"\b(?:{pattern})\b", self.text))
@@ -254,7 +294,7 @@ class Question:
             self.average
             and self.tickets
             and not (self.orders or self.has(_VALUE))
-            and not (self.open and self.has(_BUYER) and not self.per_customer)
+            and not (self.open and self.has(rf"{_BUYER}|nhom|group") and not self.per_customer)
         ):
             return True
         if self.per_customer and not self.average and not self.follows() and self.has(_VALUE):
@@ -262,7 +302,7 @@ class Question:
         if (
             self.orders
             and self.has(
-                r"(?:by|per|theo) (?:customers?|buyers?|khach)(?! (?:tier|hang|with|who|having|co|hien))"
+                r"(?<!placed )(?<!made )(?<!submitted )(?:by|per|theo) (?:customers?|buyers?|khach)(?! (?:tier|hang|with|who|having|co|hien|currently))"
             )
             and not self.average
         ):
@@ -297,6 +337,7 @@ class Question:
         """Reject requests outside the aggregate scope and missing-data claims up front."""
         if (
             self.has(
+                r"cccd|cmnd|can cuoc|chung minh (?:thu|nhan dan)|ho chieu|passport|ssn|social security|personal data|thong tin ca nhan|"
                 r"ids?|emails?|e[ -]mail|phone|dia chi|dien thoai|ho ten|ma (?:tung |moi )?(?:khach|don|phieu)|"
                 r"(?:names?|ten (?:cua |cac )?(?:khach|nguoi)|noi dung|content|raw|individual|chi tiet|tung dong|rieng le|full text|transcripts?|addresses?|contacts?|identifiers?|sdt|lien he|ho so)|"
                 r"(?:list|liet ke|export|dump|danh sach) (?:all |the |tat ca |cac |open |unresolved |completed |every |each |tung )*"
@@ -332,6 +373,10 @@ class Question:
             return Plan(action="deny", lang=self.lang, reason="aggregate_only")
         if self.text in {"hello", "hi", "hey", "help", "xin chao", "chao", "chao ban", "tro giup"}:
             return Plan(action="greet", lang=self.lang)
+        if self.has(
+            r"ratings?|satisfaction|feedback|csat|nps|surveys?|hai long|danh gia|khao sat|phan hoi cua khach"
+        ):
+            return Plan(action="insufficient_data", reason="unsupported", lang=self.lang)
         if self.has(
             r"caus(?:e|es|ed|al|ality)|leads? to|effect of|impact of|khien|gay ra|lam (?:tang|giam)|tac dong|dan den|nguyen nhan|vi sao|tai sao|why"
         ):
@@ -377,6 +422,8 @@ class Question:
                 and self.tickets
                 and not self.orders
                 and not self.has(_VALUE)
+                and not self.buyer_subject
+                and not (self.average and self.open and self.has(rf"{_BUYER}|nhom|group"))
                 and not self.follows()
             ):
                 return Plan(
@@ -386,6 +433,29 @@ class Question:
                 raise ValueError
         except (ValueError, OverflowError):
             return Plan(action="clarify", reason="period", lang=self.lang)
+        if not self.follows() and not self.has(_VALUE) and not self.percentage and not self.average:
+            vague_order = (
+                self.orders
+                and (
+                    (self.chart and (self.statuses or self.tiers))
+                    or self.has(
+                        r"figures|so lieu|summary|tom tat|phan tich|break (?:it|things) down|overview|tinh hinh"
+                    )
+                )
+                and not self.has(
+                    rf"{_COUNT_ORDERS}|{_COUNT_BUYERS}|how many|counts?|quantit(?:y|ies)|number|volume|"
+                    r"so luong|bao nhieu|dem|tong so|luot|so (?:nguoi|khach)|buyer counts?"
+                )
+            )
+            vague_tickets = (
+                self.tickets
+                and not (self.orders or self.open)
+                and self.has(
+                    r"tinh hinh|overview|looking|statistics|figures|so lieu|phan tich|summary"
+                )
+            )
+            if vague_order or vague_tickets:
+                return Plan(action="clarify", reason="metric", lang=self.lang)
         if self.unsupported_scope():
             return Plan(action="insufficient_data", lang=self.lang, reason="unsupported")
         return None
@@ -449,7 +519,7 @@ class Question:
             r"orders? (?:for|of|from|by) (?:gold |silver |platinum )?buyers"
         ):
             return "order_count"
-        if self.has(_PURCHASER) and self.has(_COUNT_BUYERS):
+        if self.buyer_subject:
             return "buyer_count"
         if self.open and not self.orders and not previous:
             return "open_tickets"

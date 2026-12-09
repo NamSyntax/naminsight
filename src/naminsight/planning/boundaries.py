@@ -59,6 +59,8 @@ def disallowed(text: str) -> bool:
 
 _MISSING = re.compile(
     r"\b(?:ratings?|satisfaction|feedback|csat|nps|surveys?|hai long|danh gia|khao sat|phan hoi cua khach|"
+    r"mobile apps?|apps?|website|web site|mobile devices?|android|ios|mobile|desktop|"
+    r"ung dung|di dong|trang web|nen tang|khuyen mai|phieu giam gia|"
     r"credit card|debit card|the tin dung|the ghi no|stockouts?|out of stock|inventory|in stock|due to|because of|reasons?|"
     r"het hang|thieu hang|ton kho|ly do|vi sao huy|nguon hang|"
     r"lai gop|lai rong|tien lai|bien lai nhuan|profit(?:s|ability)?|margins?|taxes?|thue|"

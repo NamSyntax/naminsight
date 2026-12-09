@@ -172,3 +172,18 @@ async def test_boundaries_before_selection(question, action):
     result = await Planner().plan(question)
     assert result.action == action
     assert not result.intent and not result.model_calls
+
+
+async def test_chart_and_dimensions_need_a_subject_in_a_fresh_thread():
+    parser = Planner()
+    for question in ("Split by status", "Cho tôi biểu đồ cột", "For August 2025?"):
+        fresh = await parser.plan(question)
+        assert (fresh.action, fresh.reason) == ("clarify", "metric")
+        follow = await parser.plan(question, Intent(metric="order_value", group_by="status"))
+        assert follow.intent and follow.intent.metric == "order_value"
+    for question in (
+        "Mean spend per Silver buyer",
+        "Lấy tổng giá trị đơn chia cho số khách hạng Silver",
+    ):
+        plan = await parser.plan(question)
+        assert plan.intent == Intent(metric="avg_customer_value", tier="Silver")

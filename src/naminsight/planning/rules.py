@@ -86,6 +86,10 @@ _PHRASES = (
     (r"(?:who |that )?(?:are|is) (gold|silver|platinum) today", r"current \1"),
     (r"chi (?:trung binh|binh quan)", "chi tieu trung binh"),
     (r"day du", "full"),
+    (r"id (?:khuyen mai|giam gia|uu dai)", "promo codes"),
+    (r"chi tiet (?=so (?:luong |don|phieu|khach|nguoi))", "breakdown "),
+    (r"mua hang", "mua"),
+    (r"(?:da )?chi bao nhieu", "chi tieu bao nhieu"),
     (r"theo doi", "track"),
     (r"theo (?:dang )?phan tram|don vi (?:la )?phan tram", "phan tram"),
     (r"qua cac thang|across (?:the )?months", "monthly"),
@@ -171,12 +175,12 @@ class Question:
         self.per_customer = self.has(
             r"(?:binh quan|trung binh) (?:cho |cua )?(?:mot|1) (?:nguoi|khach)|"
             r"(?:mot|1) (?:nguoi|khach) (?:mua )?(?:chi|trung binh|binh quan)|"
-            r"(?:per|each|moi|tung|tren) (?:distinct |unique |mot |1 )?"
+            r"(?:per|each|moi|tung|tren) (?:distinct |unique |mot |1 |gold |silver |platinum )*"
             r"(?:khach|nguoi|buyer|customer|client|person|member)(?! (?:tier|level))"
         )
         # Dividing a sum by the distinct buyer or order count is an explicit mean.
         quotient = re.search(
-            r"\b(?:chia (?:cho )?|divide .{1,110} by |divided by |/ )"
+            r"\b(?:chia (?:.{1,110} )?cho |chia |divide .{1,110} by |divided by |/ )"
             r"(?:(?:the )?(?:number|count) of |so (?:luong )?)"
             r"(?:distinct |unique |different |cac |gold |silver |platinum )*(\w+)\b",
             self.text,
@@ -185,7 +189,10 @@ class Question:
             denominator = quotient[1]
             self.per_customer |= bool(re.fullmatch(_BUYER, denominator))
             self.per_order |= bool(re.fullmatch(_ORDER, denominator))
-        self.per_order |= self.has(r"(?:an? |one )order .{0,80}(?:average|mean) in value")
+        self.per_order |= self.has(
+            r"(?:an? |one )order .{0,80}(?:average|mean) in value|"
+            r"(?:mot|1) don .{0,80}(?:trung binh|binh quan) (?:co |tri |gia )"
+        )
         self.average = (
             self.has(_AVG)
             or bool(quotient and self.has(_VALUE))
@@ -419,7 +426,7 @@ class Question:
                 self.tickets
                 and not (self.orders or self.open)
                 and self.has(
-                    r"tinh hinh|overview|looking|statistics|figures|so lieu|phan tich|summary"
+                    r"tinh hinh|overview|looking|statistics|figures|so lieu|phan tich|summary|the nao|ra sao"
                 )
             )
             unspecified = self.has(
@@ -428,7 +435,24 @@ class Question:
             ) and not self.has(
                 rf"{_COUNT_ORDERS}|{_COUNT_BUYERS}|how many|counts?|number of|bao nhieu|so phieu|dem"
             )
-            if vague_order or vague_tickets or unspecified:
+            # A time range, chart, dimension or filter alone cannot identify a
+            # measure in a new conversation. With a prior, it can be a scope edit.
+            incomplete = (
+                not self.orders
+                and not self.tickets
+                and not self.has(_PURCHASER)
+                and not self.has(_COUNT_BUYERS)
+                and not self.unsupported_scope()
+                and bool(
+                    self.chart
+                    or self.groups
+                    or self.dates
+                    or self.tiers
+                    or self.statuses
+                    or self.has(r"total|tong|con so|figures|numbers|open|bao nhieu|how many")
+                )
+            )
+            if vague_order or vague_tickets or unspecified or incomplete:
                 return Plan(action="clarify", reason="metric", lang=self.lang)
         if self.unsupported_scope():
             return Plan(action="insufficient_data", lang=self.lang, reason="unsupported")

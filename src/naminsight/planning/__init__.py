@@ -44,6 +44,7 @@ class Planner:
             or parsed.compare
             or parsed.groups
             or parsed.percentage
+            or (parsed.buyer_subject and parsed.metric() == "buyer_count")
             or (parsed.dates and parsed.metric() in {"order_count", "buyer_count"})
         ):
             demo = Selection.model_validate({"metric": parsed.metric()})

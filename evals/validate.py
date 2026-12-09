@@ -188,7 +188,7 @@ def main():
     suites.add_argument("--holdout", action="store_true", help="Use the last locked set")
     suites.add_argument(
         "--suite",
-        choices=["validation", "sealed", "review", "acceptance", "qualification"],
+        choices=["validation", "sealed", "review", "acceptance", "qualification", "assessment"],
         default="validation",
     )
     parser.add_argument(

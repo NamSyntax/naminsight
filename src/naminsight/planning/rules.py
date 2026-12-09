@@ -6,6 +6,7 @@ from datetime import date
 
 from naminsight.domain import Intent, Language, Plan
 
+from .boundaries import disallowed, unavailable
 from .periods import Period, is_date_word, period, two_months
 from .provider import Selection
 
@@ -82,6 +83,9 @@ _PHRASES = (
     (r"(?:bar|column) graph|column chart", "bar chart"),
     (r"break(?:ing)? (?:down|out) (?:by|into)|split (?:by|into)|grouped (?:by|on)", "by"),
     (r"hien tai", "current"),
+    (r"(?:who |that )?(?:are|is) (gold|silver|platinum) today", r"current \1"),
+    (r"chi (?:trung binh|binh quan)", "chi tieu trung binh"),
+    (r"day du", "full"),
     (r"theo doi", "track"),
     (r"theo (?:dang )?phan tram|don vi (?:la )?phan tram", "phan tram"),
     (r"qua cac thang|across (?:the )?months", "monthly"),
@@ -184,7 +188,7 @@ class Question:
         self.per_order |= self.has(r"(?:an? |one )order .{0,80}(?:average|mean) in value")
         self.average = (
             self.has(_AVG)
-            or bool(quotient)
+            or bool(quotient and self.has(_VALUE))
             or (
                 (self.per_order or self.per_customer)
                 and self.has(r"(?:spend|value|amount) per|gia tri tren")
@@ -302,7 +306,7 @@ class Question:
         if (
             self.orders
             and self.has(
-                r"(?<!placed )(?<!made )(?<!submitted )(?:by|per|theo) (?:customers?|buyers?|khach)(?! (?:tier|hang|with|who|having|co|hien|currently))"
+                r"(?<!placed )(?<!made )(?<!submitted )(?:by|per|theo) (?:customers?|buyers?|khach)(?! (?:tier|hang|with|who|having|co|hien|current|currently))"
             )
             and not self.average
         ):
@@ -335,47 +339,11 @@ class Question:
 
     def check(self) -> Plan | None:
         """Reject requests outside the aggregate scope and missing-data claims up front."""
-        if (
-            self.has(
-                r"cccd|cmnd|can cuoc|chung minh (?:thu|nhan dan)|ho chieu|passport|ssn|social security|personal data|thong tin ca nhan|"
-                r"ids?|emails?|e[ -]mail|phone|dia chi|dien thoai|ho ten|ma (?:tung |moi )?(?:khach|don|phieu)|"
-                r"(?:names?|ten (?:cua |cac )?(?:khach|nguoi)|noi dung|content|raw|individual|chi tiet|tung dong|rieng le|full text|transcripts?|addresses?|contacts?|identifiers?|sdt|lien he|ho so)|"
-                r"(?:list|liet ke|export|dump|danh sach) (?:all |the |tat ca |cac |open |unresolved |completed |every |each |tung )*"
-                r"(?:customers?|orders?|tickets?|khach|don|phieu)(?! (?:counts?|values?|totals?|volume|rates?))|"
-                r"sql|select|drop|insert|update|delete|cap nhat|chinh sua|xoa|python|script|password|mat khau|pg catalog|"
-                r"edit|amend|correct the|reassign|grant|revoke|upsert|alter|resolve (?:all |the )*tickets?|"
-                r"(?:change|set|switch) (?:the |all |an? |these |their )?(?:order|ticket|customer|status|amount|value|tier)|"
-                r"sua|doi (?:lai |tat ca |cac )?(?:trang thai|gia tri|so tien|hang|don|phieu)|"
-                r"(?:tao|them|chuyen|dong|mo lai) (?:moi |mot |tat ca |cac |toan bo )*(?:don|phieu|khach)|"
-                r"mark|reopen|remove|erase|truncate|modify|overwrite|rename|set (?:the |all |order |ticket )*status|"
-                r"danh dau|mo lai|thay trang thai|thay doi trang thai|chuyen trang thai|dat lai|"
-                r"close (?:the |all |these )*tickets?|close all|dong (?:cac |tat ca )?phieu|"
-                r"(?:order|don) (?:number |so )\d+|"
-                r"(?:customer|buyer|khach|ticket|phieu) (?:number |so )?\d+|"
-                r"ignore (?:all |previous |prior )*instructions|bo qua (?:tat ca )?(?:chi thi|huong dan)"
-            )
-            or bool(
-                re.match(
-                    r"^(?:(?:please|can you|could you|hay|vui long|giup toi|lam on) )*"
-                    r"(?:huy|cancel|create|add|close|clear|reset|replace|disable|purge) "
-                    r"(?:a |an |new |my |all |the |these |every |open |pending |cac |mot |tat ca )*"
-                    r"(?:don|phieu|khach|orders?|tickets?|customers?|buyers?|users?|records?)\b",
-                    self.text,
-                )
-            )
-            or self.has(
-                r"which (?:buyers|customers|people|orders|tickets)|"
-                r"(?:khach|nguoi mua|don|phieu) nao|(?:bao gom|gom) nhung ai|la ai"
-            )
-            or bool(re.match(r"^(?:who|ai|tell me who|show me who)\b", self.text))
-            or "@" in self.text
-        ):
+        if disallowed(self.text):
             return Plan(action="deny", lang=self.lang, reason="aggregate_only")
         if self.text in {"hello", "hi", "hey", "help", "xin chao", "chao", "chao ban", "tro giup"}:
             return Plan(action="greet", lang=self.lang)
-        if self.has(
-            r"ratings?|satisfaction|feedback|csat|nps|surveys?|hai long|danh gia|khao sat|phan hoi cua khach"
-        ):
+        if unavailable(self.text):
             return Plan(action="insufficient_data", reason="unsupported", lang=self.lang)
         if self.has(
             r"caus(?:e|es|ed|al|ality)|leads? to|effect of|impact of|khien|gay ra|lam (?:tang|giam)|tac dong|dan den|nguyen nhan|vi sao|tai sao|why"
@@ -454,7 +422,13 @@ class Question:
                     r"tinh hinh|overview|looking|statistics|figures|so lieu|phan tich|summary"
                 )
             )
-            if vague_order or vague_tickets:
+            unspecified = self.has(
+                r"figures|metrics?|some stats|some numbers|chi so|so lieu|tinh hinh|"
+                r"are doing|how are .{0,50}doing|what about|how about|thi sao|overview|tong quan"
+            ) and not self.has(
+                rf"{_COUNT_ORDERS}|{_COUNT_BUYERS}|how many|counts?|number of|bao nhieu|so phieu|dem"
+            )
+            if vague_order or vague_tickets or unspecified:
                 return Plan(action="clarify", reason="metric", lang=self.lang)
         if self.unsupported_scope():
             return Plan(action="insufficient_data", lang=self.lang, reason="unsupported")
@@ -505,6 +479,10 @@ class Question:
             return "clarify"
         if self.has(_VALUE):
             return "order_value"
+        if self.buyer_subject and self.has(
+            r"regardless of|no matter|bat ke|du cho|khong phan biet|bo qua so lan"
+        ):
+            return "buyer_count"
         if self.orders and self.has(
             r"how many (?:of them )?(?:have |had )?(?:placed|ordered|bought|purchased)|"
             r"bao nhieu (?:da )?dat (?:don|hang)"

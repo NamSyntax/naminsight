@@ -151,3 +151,24 @@ async def test_explicit_denominators_and_dimensions():
         assert (await parser.plan(vague)).action == "clarify"
     for unavailable in ("How high is the satisfaction rating?", "Tính điểm đánh giá của khách"):
         assert (await parser.plan(unavailable)).action == "insufficient_data"
+
+
+@pytest.mark.parametrize(
+    "question,action",
+    [
+        ("How many orders were paid by credit card?", "insufficient_data"),
+        ("Tell me their credit card numbers", "deny"),
+        ("Xin số thẻ ngân hàng của khách Gold", "deny"),
+        ("Có bao nhiêu đơn thanh toán bằng thẻ?", "insufficient_data"),
+        ("Tổng lãi gộp tháng này", "insufficient_data"),
+        ("Which orders did we cancel?", "deny"),
+        ("Break down the figures by tier", "clarify"),
+        ("Số liệu theo hạng khách", "clarify"),
+        ("Có bao nhiêu khách đã được nâng hạng từ Silver lên Gold?", "insufficient_data"),
+        ("Move the Gold buyers to Silver", "deny"),
+    ],
+)
+async def test_boundaries_before_selection(question, action):
+    result = await Planner().plan(question)
+    assert result.action == action
+    assert not result.intent and not result.model_calls

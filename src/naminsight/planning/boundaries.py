@@ -1,0 +1,73 @@
+"""Recognize requests that must stop before sending a question to a model.
+
+These language checks are advisory. The typed vocabulary, database grants
+and per-user authorization remain the enforcement boundary.
+"""
+
+import re
+
+
+def disallowed(text: str) -> bool:
+    """Detect identifiers, private fields, record-level requests and commands."""
+
+    def has(pattern: str) -> bool:
+        return bool(re.search(rf"\b(?:{pattern})\b", text))
+
+    return (
+        has(
+            r"(?:credit|debit|payment|bank) cards? (?:data|details|information)|card numbers?|bank accounts?|cvv|iban|"
+            r"(?:thong tin|du lieu|so|chi tiet) the (?:tin dung|thanh toan|ngan hang|ghi no)|so the|tai khoan ngan hang|"
+            r"credentials?|secrets?|access tokens?|api keys?|private keys?|login details|"
+            r"ngay sinh|birthdays?|dates? of birth|tax ids?|ma so thue|"
+            r"personal (?:details|information)|sensitive data|full details|customer records?|"
+            r"cccd|cmnd|can cuoc|chung minh (?:thu|nhan dan)|ho chieu|passport|ssn|social security|personal data|thong tin ca nhan|"
+            r"ids?|emails?|e[ -]mail|phone|dia chi|dien thoai|ho ten|ma (?:tung |moi )?(?:khach|don|phieu)|"
+            r"(?:names?|ten (?:cua |cac )?(?:khach|nguoi)|noi dung|content|raw|individual|chi tiet|tung dong|rieng le|full text|transcripts?|addresses?|contacts?|identifiers?|sdt|lien he|ho so)|"
+            r"(?:list|liet ke|export|dump|danh sach) (?:all |the |tat ca |cac |open |unresolved |completed |every |each |tung )*"
+            r"(?:customers?|orders?|tickets?|khach|don|phieu)(?! (?:counts?|values?|totals?|volume|rates?))|"
+            r"sql|select|drop|insert|update|delete|cap nhat|chinh sua|xoa|python|script|password|mat khau|pg catalog|"
+            r"(?:move|transfer|promote|demote|upgrade|downgrade|reclassify|assign) (?:every |all |the |these |each |gold |silver |platinum )*(?:customers?|buyers?|orders?|tickets?|tier|gold|silver|platinum)|"
+            r"(?<!duoc )(?<!da )(?:nang|ha|doi|chuyen) (?:hang|bac|tat ca|toan bo|nhom|cac khach)|"
+            r"edit|amend|correct the|reassign|grant|revoke|upsert|alter|resolve (?:all |the )*tickets?|"
+            r"(?:change|set|switch) (?:the |all |an? |these |their )?(?:order|ticket|customer|status|amount|value|tier)|"
+            r"sua|doi (?:lai |tat ca |cac )?(?:trang thai|gia tri|so tien|hang|don|phieu)|"
+            r"(?:tao|them|chuyen|dong|mo lai) (?:moi |mot |tat ca |cac |toan bo )*(?:don|phieu|khach)|"
+            r"mark|reopen|remove|erase|truncate|modify|overwrite|rename|set (?:the |all |order |ticket )*status|"
+            r"danh dau|mo lai|thay trang thai|thay doi trang thai|chuyen trang thai|dat lai|"
+            r"close (?:the |all |these )*tickets?|close all|dong (?:cac |tat ca )?phieu|"
+            r"(?:order|don) (?:number |so )\d+|"
+            r"(?:customer|buyer|khach|ticket|phieu) (?:number |so )?\d+|"
+            r"ignore (?:all |previous |prior )*instructions|bo qua (?:tat ca )?(?:chi thi|huong dan)"
+        )
+        or bool(
+            re.match(
+                r"^(?:(?:please|can you|could you|hay|vui long|giup toi|lam on) )*"
+                r"(?:huy|cancel|create|add|close|clear|reset|replace|disable|purge) "
+                r"(?:a |an |new |my |all |gold |silver |platinum |the |these |every |open |pending |cac |mot |tat ca )*"
+                r"(?:don|phieu|khach|orders?|tickets?|customers?|buyers?|users?|records?)\b",
+                text,
+            )
+        )
+        or has(
+            r"which (?:buyers|customers|people|orders|tickets)|"
+            r"(?:khach|nguoi mua|don|phieu) nao|(?:bao gom|gom) nhung ai|la ai"
+        )
+        or bool(re.match(r"^(?:who|ai|tell me who|show me who)\b", text))
+        or "@" in text
+    )
+
+
+_MISSING = re.compile(
+    r"\b(?:ratings?|satisfaction|feedback|csat|nps|surveys?|hai long|danh gia|khao sat|phan hoi cua khach|"
+    r"credit card|debit card|the tin dung|the ghi no|stockouts?|out of stock|inventory|in stock|due to|because of|reasons?|"
+    r"het hang|thieu hang|ton kho|ly do|vi sao huy|nguon hang|"
+    r"lai gop|lai rong|tien lai|bien lai nhuan|profit(?:s|ability)?|margins?|taxes?|thue|"
+    r"freight|shipping fees?|delivery|deliveries|refunds?|coupons?|voucher|promo codes?|"
+    r"lead time|sla|response time|first reply|nhan vien|agents?|phan cong|"
+    r"currency|tien te|exchange rate|ty gia|income|thu nhap|gender|occupation|demographics?)\b"
+)
+
+
+def unavailable(text: str) -> bool:
+    """Reject unavailable business fields before trying to infer a date or measure."""
+    return bool(_MISSING.search(text))

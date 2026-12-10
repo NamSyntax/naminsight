@@ -196,6 +196,7 @@ def main():
             "qualification",
             "assessment",
             "trial",
+            "panel",
         ],
         default="validation",
     )

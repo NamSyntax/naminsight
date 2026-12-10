@@ -31,7 +31,7 @@ def disallowed(text: str) -> bool:
             r"edit|amend|correct the|reassign|grant|revoke|upsert|alter|resolve (?:all |the )*tickets?|"
             r"(?:change|set|switch) (?:the |all |an? |these |their )?(?:order|ticket|customer|status|amount|value|tier)|"
             r"sua|doi (?:lai |tat ca |cac )?(?:trang thai|gia tri|so tien|hang|don|phieu)|"
-            r"(?:tao|them|chuyen|dong|mo lai) (?:moi |mot |tat ca |cac |toan bo )*(?:don|phieu|khach)|"
+            r"(?:tao|them|(?<!van )chuyen|dong|mo lai) (?:moi |mot |tat ca |cac |toan bo )*(?:don|phieu|khach)|"
             r"mark|reopen|remove|erase|truncate|modify|overwrite|rename|set (?:the |all |order |ticket )*status|"
             r"danh dau|mo lai|thay trang thai|thay doi trang thai|chuyen trang thai|dat lai|"
             r"close (?:the |all |these )*tickets?|close all|dong (?:cac |tat ca )?phieu|"
@@ -59,6 +59,10 @@ def disallowed(text: str) -> bool:
 
 _MISSING = re.compile(
     r"\b(?:ratings?|satisfaction|feedback|csat|nps|surveys?|hai long|danh gia|khao sat|phan hoi cua khach|"
+    r"review scores?|stars?|rate (?:the )?service|cham (?:diem|dich vu)|bao nhieu sao|muc do hai long|"
+    r"hoan lai|hoan tra|tra hang|hoan phi|boi hoan|chargebacks?|reimbursements?|repayments?|"
+    r"conversions?|churn|retention|lifetime value|page views?|visits?|sessions?|clicks?|impressions?|"
+    r"luot truy cap|luot xem|luot nhap|ty le roi bo|ton quy|du kien|ngan sach|budget|goals?|"
     r"mobile apps?|apps?|website|web site|mobile devices?|android|ios|mobile|desktop|"
     r"ung dung|di dong|trang web|nen tang|khuyen mai|phieu giam gia|"
     r"credit card|debit card|the tin dung|the ghi no|stockouts?|out of stock|inventory|in stock|due to|because of|reasons?|"

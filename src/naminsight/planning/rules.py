@@ -87,6 +87,8 @@ _PHRASES = (
     (r"chi (?:trung binh|binh quan)", "chi tieu trung binh"),
     (r"day du", "full"),
     (r"id (?:khuyen mai|giam gia|uu dai)", "promo codes"),
+    (r"id (?:san pham|mat hang)|product ids?", "sku"),
+    (r"van chuyen", "shipping"),
     (r"chi tiet (?=so (?:luong |don|phieu|khach|nguoi))", "breakdown "),
     (r"mua hang", "mua"),
     (r"(?:da )?chi bao nhieu", "chi tieu bao nhieu"),
@@ -192,6 +194,16 @@ class Question:
         self.per_order |= self.has(
             r"(?:an? |one )order .{0,80}(?:average|mean) in value|"
             r"(?:mot|1) don .{0,80}(?:trung binh|binh quan) (?:co |tri |gia )"
+        )
+        # Singular subjects can express a grain before or after the amount.
+        self.per_order |= self.has(
+            r"(?:gia tri|tri gia|tien) (?:binh quan|trung binh) (?:la )?(?:bao nhieu )?(?:mot|1) don|"
+            r"(?:an?|one) (?:completed |pending |cancell?ed )?order (?:worth|cost|average)"
+        )
+        self.per_customer |= self.has(
+            r"(?:an?|one) (?:gold |silver |platinum )?(?:buyer|customer|person|shopper) "
+            r"(?:spend|pay|spent|paid|average)|"
+            r"(?:mot|1) (?:khach|nguoi) (?:gold |silver |platinum |mua )*(?:chi|tra)"
         )
         self.average = (
             self.has(_AVG)
@@ -408,55 +420,47 @@ class Question:
                 raise ValueError
         except (ValueError, OverflowError):
             return Plan(action="clarify", reason="period", lang=self.lang)
-        if not self.follows() and not self.has(_VALUE) and not self.percentage and not self.average:
-            vague_order = (
-                self.orders
-                and (
-                    (self.chart and (self.statuses or self.tiers))
-                    or self.has(
-                        r"figures|so lieu|summary|tom tat|phan tich|break (?:it|things) down|overview|tinh hinh"
-                    )
-                )
-                and not self.has(
-                    rf"{_COUNT_ORDERS}|{_COUNT_BUYERS}|how many|counts?|quantit(?:y|ies)|number|volume|"
-                    r"so luong|bao nhieu|dem|tong so|luot|so (?:nguoi|khach)|buyer counts?"
-                )
-            )
-            vague_tickets = (
-                self.tickets
-                and not (self.orders or self.open)
-                and self.has(
-                    r"tinh hinh|overview|looking|statistics|figures|so lieu|phan tich|summary|the nao|ra sao"
-                )
-            )
-            unspecified = self.has(
-                r"figures|metrics?|some stats|some numbers|chi so|so lieu|tinh hinh|"
-                r"are doing|how are .{0,50}doing|what about|how about|thi sao|overview|tong quan"
-            ) and not self.has(
-                rf"{_COUNT_ORDERS}|{_COUNT_BUYERS}|how many|counts?|number of|bao nhieu|so phieu|dem"
-            )
-            # A time range, chart, dimension or filter alone cannot identify a
-            # measure in a new conversation. With a prior, it can be a scope edit.
-            incomplete = (
-                not self.orders
-                and not self.tickets
-                and not self.has(_PURCHASER)
-                and not self.has(_COUNT_BUYERS)
-                and not self.unsupported_scope()
-                and bool(
-                    self.chart
-                    or self.groups
-                    or self.dates
-                    or self.tiers
-                    or self.statuses
-                    or self.has(r"total|tong|con so|figures|numbers|open|bao nhieu|how many")
-                )
-            )
-            if vague_order or vague_tickets or unspecified or incomplete:
-                return Plan(action="clarify", reason="metric", lang=self.lang)
+        if self.needs_measure():
+            return Plan(action="clarify", reason="metric", lang=self.lang)
         if self.unsupported_scope():
             return Plan(action="insufficient_data", lang=self.lang, reason="unsupported")
         return None
+
+    def needs_measure(self) -> bool:
+        """Do not infer a metric from a dimension, status or chart in a new thread."""
+        if self.follows() or self.has(_VALUE) or self.percentage or self.average:
+            return False
+        general = self.has(
+            r"figures|metrics?|stats|statistics|summary|overview|report|some numbers|"
+            r"are doing|how .{0,60}(?:look|doing|going|performing)|what about|how about|"
+            r"break (?:it|things) down|tinh hinh|thong ke|so lieu|chi so|vai con so|"
+            r"tom tat|phan tich|tong quan|bao cao|thi sao|nhu the nao|ra sao"
+        )
+        if (
+            self.tickets
+            and not (self.orders or self.open)
+            and (general or self.has(r"looking|the nao"))
+        ):
+            return True
+        count = self.has(
+            rf"{_COUNT_ORDERS}|{_COUNT_BUYERS}|how many|counts?|quantit(?:y|ies)|number of|volume|"
+            r"so luong|bao nhieu|dem|tong so|luot|so (?:nguoi|khach|phieu)"
+        )
+        if not count and (
+            general or (self.orders and self.chart and (self.statuses or self.tiers))
+        ):
+            return True
+        # A missing subject is different from an explicit out-of-catalog filter.
+        if self.orders or self.tickets or self.has(_PURCHASER) or self.has(_COUNT_BUYERS):
+            return False
+        return not self.unsupported_scope() and bool(
+            self.chart
+            or self.groups
+            or self.dates
+            or self.tiers
+            or self.statuses
+            or self.has(r"total|tong|con so|figures|numbers|open|bao nhieu|how many")
+        )
 
     def follows(self) -> bool:
         """Carry forward only the immediately preceding analytical scope."""

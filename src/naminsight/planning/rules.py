@@ -98,7 +98,12 @@ _PHRASES = (
     (r"from (?:the )?(?:start|beginning) of", "from"),
     (r"through (?:the )?end of", "through"),
     (r"tu dau thang", "tu thang"),
-    (r"for (?:reconciliation|reporting|my report|the report|our report)", ""),
+    # Report purpose and all-time phrases are not row filters.
+    (
+        r"for (?:my |the |our |a )?(?:team |summary |sales |monthly |weekly |status )?(?:reconciliation|reporting|report|dashboard|presentation|meeting|team update)",
+        "",
+    ),
+    (r"tu (?:truoc|xua) (?:den|toi) (?:bay gio|nay)|tu truoc toi gio|all time", ""),
     (r"from the same (?:person|customer|buyer)", "per buyer"),
     (r"(?:da )?chi bao nhieu", "chi tieu bao nhieu"),
     (r"theo doi", "track"),
@@ -148,7 +153,7 @@ def _normalize(text: str) -> str:
     plain = re.sub(r"^may (?:i|we|you) ", "", plain)
     for alias, replacement in _ALIASES:
         plain = alias.sub(replacement, plain)
-    return plain.strip()
+    return " ".join(plain.split())
 
 
 @lru_cache(maxsize=128)
@@ -469,7 +474,7 @@ class Question:
             r"figures|metrics?|stats|statistics|summary|overview|report|some numbers|results?|ket qua|"
             r"are doing|how .{0,60}(?:look|do|doing|going|performing|perform)|what about|how about|"
             r"break (?:it|things) down|tinh hinh|thong ke|so lieu|chi so|vai con so|"
-            r"tom tat|phan tich|tong quan|bao cao|thi sao|the nao|ra sao"
+            r"tom tat|phan tich|tong quan|bao cao|bang tong hop|thi sao|the nao|ra sao"
         )
         if (
             self.tickets

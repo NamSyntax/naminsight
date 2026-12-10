@@ -199,6 +199,7 @@ def main():
             "panel",
             "field",
             "exam",
+            "gate",
         ],
         default="validation",
     )

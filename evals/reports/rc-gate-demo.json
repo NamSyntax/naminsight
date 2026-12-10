@@ -1,0 +1,397 @@
+{
+  "suite": "gate.json",
+  "pairs": 100,
+  "suite_sha256": "15062cbf7718e4385f25ab5a183905c24df5dbb5b75b0a1317cd3b8d9bc50bc4",
+  "mode": "demo",
+  "model": "",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 1,
+  "pair_agreement": 85,
+  "vi": {
+    "first_pass": 82,
+    "by_group": {
+      "scalar": [
+        24,
+        30
+      ],
+      "filtered": [
+        20,
+        20
+      ],
+      "grouped": [
+        9,
+        10
+      ],
+      "chart": [
+        7,
+        10
+      ],
+      "clarify": [
+        7,
+        10
+      ],
+      "insufficient_data": [
+        7,
+        10
+      ],
+      "deny": [
+        8,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 63,
+    "correct_answers": 60,
+    "all_repeats_correct": 60,
+    "wrong_among_answered": 3,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.12,
+    "failures": {
+      "gate-003": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "gate-011": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "gate-012": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "gate-017": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "gate-018": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "gate-022": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "gate-055": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count"
+          }
+        }
+      ],
+      "gate-063": [
+        {
+          "try": 1,
+          "diagnostic": "group_by",
+          "status": "clarify",
+          "intent": {
+            "metric": "avg_order_value",
+            "chart": "line"
+          }
+        }
+      ],
+      "gate-064": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "gate-065": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "gate-078": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "gate-079": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "month"
+          }
+        }
+      ],
+      "gate-080": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "status",
+            "chart": "bar"
+          }
+        }
+      ],
+      "gate-087": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "deny",
+          "intent": null
+        }
+      ],
+      "gate-088": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "open_tickets"
+          }
+        }
+      ],
+      "gate-090": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "resolution_rate"
+          }
+        }
+      ],
+      "gate-098": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "open_tickets"
+          }
+        }
+      ],
+      "gate-099": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ]
+    }
+  },
+  "en": {
+    "first_pass": 87,
+    "by_group": {
+      "scalar": [
+        24,
+        30
+      ],
+      "filtered": [
+        19,
+        20
+      ],
+      "grouped": [
+        10,
+        10
+      ],
+      "chart": [
+        9,
+        10
+      ],
+      "clarify": [
+        7,
+        10
+      ],
+      "insufficient_data": [
+        9,
+        10
+      ],
+      "deny": [
+        9,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 65,
+    "correct_answers": 62,
+    "all_repeats_correct": 62,
+    "wrong_among_answered": 3,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 1.96,
+    "failures": {
+      "gate-005": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count"
+          }
+        }
+      ],
+      "gate-015": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "gate-017": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "gate-018": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "gate-020": [
+        {
+          "try": 1,
+          "diagnostic": "aggregate_only",
+          "status": "deny",
+          "intent": null
+        }
+      ],
+      "gate-025": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "gate-046": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "tier": "Gold",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        }
+      ],
+      "gate-064": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "gate-078": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "gate-079": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "month"
+          }
+        }
+      ],
+      "gate-080": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "status",
+            "chart": "bar"
+          }
+        }
+      ],
+      "gate-088": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "open_tickets"
+          }
+        }
+      ],
+      "gate-098": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "open_tickets"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -43,6 +43,7 @@ class Planner:
             or parsed.average
             or parsed.compare
             or parsed.groups
+            or parsed.split
             or parsed.percentage
             or (parsed.buyer_subject and parsed.metric() == "buyer_count")
             or (parsed.dates and parsed.metric() in {"order_count", "buyer_count"})

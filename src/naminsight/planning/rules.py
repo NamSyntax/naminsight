@@ -91,6 +91,12 @@ _PHRASES = (
     (r"van chuyen", "shipping"),
     (r"chi tiet (?=so (?:luong |don|phieu|khach|nguoi))", "breakdown "),
     (r"mua hang", "mua"),
+    (r"(?:khong tinh|loai bo|khong dem) trung(?: lap)?", "khac nhau"),
+    (r"from (?:the )?(?:start|beginning) of", "from"),
+    (r"through (?:the )?end of", "through"),
+    (r"tu dau thang", "tu thang"),
+    (r"for (?:reconciliation|reporting|my report|the report|our report)", ""),
+    (r"from the same (?:person|customer|buyer)", "per buyer"),
     (r"(?:da )?chi bao nhieu", "chi tieu bao nhieu"),
     (r"theo doi", "track"),
     (r"theo (?:dang )?phan tram|don vi (?:la )?phan tram", "phan tram"),
@@ -137,7 +143,7 @@ def _normalize(text: str) -> str:
     plain = re.sub(r"^may (?:i|we|you) ", "", plain)
     for alias, replacement in _ALIASES:
         plain = alias.sub(replacement, plain)
-    return plain
+    return plain.strip()
 
 
 class Question:
@@ -220,6 +226,10 @@ class Question:
             r"compar(?:e|ed|ing|ison)|vs|versus|so sanh|so voi|chenh lech|phan ra|decompose|"
             r"(?:delta|difference|change) (?:in|from|between|of)|how (?:did|has) .* (?:change|differ)|"
             r"tang giam|bien dong giua|thay doi (?:(?:the nao|ra sao|bao nhieu) )?(?:giua|tu|so voi)|bien dong tu"
+        )
+        self.split = self.has(
+            r"break (?:down|out)|breakdown|split|into groups|group them|"
+            r"chia (?:nhom|nho)|tung nhom|phan nhom|tach nhom"
         )
         self.chart = self.has(
             r"charts?|plot|graph|visuali[sz]e|bieu do|do thi|truc quan hoa|histogram"
@@ -420,6 +430,11 @@ class Question:
                 raise ValueError
         except (ValueError, OverflowError):
             return Plan(action="clarify", reason="period", lang=self.lang)
+        if self.percentage and not (self.tickets or self.orders or self.statuses):
+            if self.has(r"rates?|percentage|ty le|ti le") and not self.has(
+                r"cancel|retention|growth|tang truong|exchange|discount|churn|return|hoan tra"
+            ):
+                return Plan(action="clarify", reason="metric", lang=self.lang)
         if self.needs_measure():
             return Plan(action="clarify", reason="metric", lang=self.lang)
         if self.unsupported_scope():
@@ -432,9 +447,9 @@ class Question:
             return False
         general = self.has(
             r"figures|metrics?|stats|statistics|summary|overview|report|some numbers|"
-            r"are doing|how .{0,60}(?:look|doing|going|performing)|what about|how about|"
+            r"are doing|how .{0,60}(?:look|do|doing|going|performing|perform)|what about|how about|"
             r"break (?:it|things) down|tinh hinh|thong ke|so lieu|chi so|vai con so|"
-            r"tom tat|phan tich|tong quan|bao cao|thi sao|nhu the nao|ra sao"
+            r"tom tat|phan tich|tong quan|bao cao|thi sao|the nao|ra sao"
         )
         if (
             self.tickets
@@ -601,7 +616,7 @@ class Question:
                 return Plan(action="insufficient_data", reason="unsupported", lang=self.lang)
         if ambiguous:
             return Plan(action="clarify", reason="average_grain", lang=self.lang, intent=intent)
-        if intent.chart and not (intent.group_by or intent.compare):
+        if (intent.chart or self.split) and not (intent.group_by or intent.compare):
             return Plan(action="clarify", reason="group_by", lang=self.lang, intent=intent)
         if (
             previous

@@ -187,3 +187,13 @@ async def test_chart_and_dimensions_need_a_subject_in_a_fresh_thread():
     ):
         plan = await parser.plan(question)
         assert plan.intent == Intent(metric="avg_customer_value", tier="Silver")
+
+
+async def test_missing_axis_preserves_known_metric_and_population():
+    parser = Planner()
+    for question in ("Split the number of pending orders into groups", "Chia nhóm số đơn đang chờ"):
+        plan = await parser.plan(question)
+        assert plan.action == "clarify" and plan.reason == "group_by"
+        assert plan.intent == Intent(metric="order_count", status="Pending")
+        edit = await parser.plan("By month", plan.intent)
+        assert edit.intent == Intent(metric="order_count", status="Pending", group_by="month")

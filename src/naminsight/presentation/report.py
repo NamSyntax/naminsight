@@ -69,8 +69,8 @@ MESSAGES = {
         "Which period? For a comparison choose adjacent months, such as January and February 2025.",
     ),
     "metric": (
-        "Bạn muốn đếm đơn hàng, tính tổng giá trị hay tính bình quân mỗi đơn?",
-        "Would you like order count, total value or average per order?",
+        "Bạn muốn tính chỉ số nào? Ví dụ số đơn, số khách mua, tổng hoặc bình quân giá trị đơn, số phiếu mở hay tỷ lệ giải quyết.",
+        "Which measure do you need? For example, order count, distinct buyers, total or average order value, open tickets or resolution rate.",
     ),
     "group_by": (
         "Bạn muốn nhóm theo tháng, trạng thái đơn hay hạng khách hiện tại?",

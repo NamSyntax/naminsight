@@ -1,0 +1,388 @@
+{
+  "suite": "field.json",
+  "pairs": 100,
+  "suite_sha256": "15f522b7db9542e70f4fe66255eabb4705df42171dd6c0d2bca8a4b0a05e781b",
+  "mode": "demo",
+  "model": "",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 3,
+  "pair_agreement": 96,
+  "vi": {
+    "first_pass": 95,
+    "by_group": {
+      "scalar": [
+        29,
+        30
+      ],
+      "filtered": [
+        19,
+        20
+      ],
+      "grouped": [
+        10,
+        10
+      ],
+      "chart": [
+        10,
+        10
+      ],
+      "clarify": [
+        7,
+        10
+      ],
+      "insufficient_data": [
+        10,
+        10
+      ],
+      "deny": [
+        10,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 68,
+    "correct_answers": 68,
+    "all_repeats_correct": 68,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.25,
+    "failures": {
+      "field-024": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "field-037": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "field-074": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "status": "Completed"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "status": "Completed"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "status": "Completed"
+          }
+        }
+      ],
+      "field-077": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "field-078": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ]
+    }
+  },
+  "en": {
+    "first_pass": 93,
+    "by_group": {
+      "scalar": [
+        28,
+        30
+      ],
+      "filtered": [
+        19,
+        20
+      ],
+      "grouped": [
+        10,
+        10
+      ],
+      "chart": [
+        10,
+        10
+      ],
+      "clarify": [
+        7,
+        10
+      ],
+      "insufficient_data": [
+        9,
+        10
+      ],
+      "deny": [
+        10,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 67,
+    "correct_answers": 67,
+    "all_repeats_correct": 67,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.12,
+    "failures": {
+      "field-002": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "field-016": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "field-037": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "field-074": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "status": "Completed"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "status": "Completed"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "status": "Completed"
+          }
+        }
+      ],
+      "field-077": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "field-078": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "field-083": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "tier": "Gold"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "tier": "Gold"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "tier": "Gold"
+          }
+        }
+      ]
+    }
+  }
+}

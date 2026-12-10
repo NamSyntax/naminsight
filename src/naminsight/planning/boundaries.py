@@ -68,8 +68,8 @@ _MISSING = re.compile(
     r"credit card|debit card|the tin dung|the ghi no|stockouts?|out of stock|inventory|in stock|due to|because of|reasons?|"
     r"het hang|thieu hang|ton kho|ly do|vi sao huy|nguon hang|"
     r"lai gop|lai rong|tien lai|bien lai nhuan|profit(?:s|ability)?|margins?|taxes?|thue|"
-    r"freight|shipping fees?|delivery|deliveries|refunds?|coupons?|voucher|promo codes?|"
-    r"lead time|sla|response time|first reply|nhan vien|agents?|phan cong|"
+    r"freight|shipping|giao hang|delivery|deliveries|refunds?|coupons?|voucher|promo codes?|"
+    r"lead time|sla|response time|first reply|wait(?:ing)? time|support response|first response|cho phan hoi|nhan vien|agents?|phan cong|"
     r"currency|tien te|exchange rate|ty gia|income|thu nhap|gender|occupation|demographics?)\b"
 )
 

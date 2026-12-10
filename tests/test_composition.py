@@ -197,3 +197,14 @@ async def test_missing_axis_preserves_known_metric_and_population():
         assert plan.intent == Intent(metric="order_count", status="Pending")
         edit = await parser.plan("By month", plan.intent)
         assert edit.intent == Intent(metric="order_count", status="Pending", group_by="month")
+
+
+async def test_axis_name_does_not_imply_a_count():
+    parser = Planner()
+    for question in ("A bar graph by order status", "Vẽ đường theo tháng đặt đơn"):
+        plan = await parser.plan(question)
+        assert plan.action == "clarify" and plan.reason == "metric"
+    for noun in ("total", "value", "amount"):
+        plan = await parser.plan(f"Average order {noun} per buyer")
+        assert plan.intent == Intent(metric="avg_customer_value")
+    assert (await parser.plan("Average per buyer or per order?")).action == "clarify"

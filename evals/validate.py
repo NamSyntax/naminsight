@@ -198,6 +198,7 @@ def main():
             "trial",
             "panel",
             "field",
+            "exam",
         ],
         default="validation",
     )

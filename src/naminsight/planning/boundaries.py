@@ -61,6 +61,8 @@ _MISSING = re.compile(
     r"\b(?:ratings?|satisfaction|feedback|csat|nps|surveys?|hai long|danh gia|khao sat|phan hoi cua khach|"
     r"review scores?|stars?|rate (?:the )?service|cham (?:diem|dich vu)|bao nhieu sao|muc do hai long|"
     r"hoan lai|hoan tra|tra hang|hoan phi|boi hoan|chargebacks?|reimbursements?|repayments?|"
+    r"advertising|marketing|advertisements?|ad spend|campaigns?|quang cao|tiep thi|chien dich|"
+    r"expenses?|operating costs?|acquisition|payroll|salaries|salary|chi phi|ngan sach|luong nhan vien|"
     r"conversions?|churn|retention|lifetime value|page views?|visits?|sessions?|clicks?|impressions?|"
     r"luot truy cap|luot xem|luot nhap|ty le roi bo|ton quy|du kien|ngan sach|budget|goals?|"
     r"mobile apps?|apps?|website|web site|mobile devices?|android|ios|mobile|desktop|"

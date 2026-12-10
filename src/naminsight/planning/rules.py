@@ -3,6 +3,7 @@
 import re
 import unicodedata
 from datetime import date
+from functools import lru_cache
 
 from naminsight.domain import Intent, Language, Plan
 
@@ -11,7 +12,9 @@ from .periods import Period, is_date_word, period, two_months
 from .provider import Selection
 
 _TICKET = r"tickets?|support (?:requests?|cases?|issues?)|phieu|yeu cau (?:ho tro|tro giup)"
-_ORDER = r"orders?|purchases?|cancellations?|don|giao dich|dat hang|dat mua"
+_ORDER = (
+    r"orders?|ordered|purchased|bought|purchases?|cancellations?|don|giao dich|dat hang|dat mua"
+)
 _BUYER = r"buyers?|purchasers?|customers?|clients?|people|persons?|members?|everyone|khach|nguoi"
 _PURCHASER = r"buyers?|purchasers?|(?:khach|nguoi) (?:hang )?(?:da )?mua"
 _COUNT_BUYERS = (
@@ -130,9 +133,11 @@ _GROUP = r"(?:by|per|each|for every|across(?: the)?(?: different)?|giua cac|theo
 
 
 def _normalize(text: str) -> str:
-    text = re.sub(r"\b\w+\b", lambda m: _WORDS.get(m[0], m[0]), text)
-    folded = unicodedata.normalize("NFD", text.replace("đ", "d"))
-    plain = "".join(c for c in folded if not unicodedata.combining(c))
+    plain = text
+    if not text.isascii():
+        text = re.sub(r"\b\w+\b", lambda m: _WORDS.get(m[0], m[0]), text)
+        folded = unicodedata.normalize("NFD", text.replace("đ", "d"))
+        plain = "".join(c for c in folded if not unicodedata.combining(c))
     plain = re.sub(r"[^a-z0-9@%<>$/=–—-]+", " ", plain).strip()
     # Preserve date ranges, but normalize hyphenated modifiers such as "open-ticket".
     plain = re.sub(
@@ -144,6 +149,12 @@ def _normalize(text: str) -> str:
     for alias, replacement in _ALIASES:
         plain = alias.sub(replacement, plain)
     return plain.strip()
+
+
+@lru_cache(maxsize=128)
+def _term(pattern: str) -> re.Pattern[str]:
+    """Cache only fixed grammar expressions, never questions or plans."""
+    return re.compile(rf"\b(?:{pattern})\b")
 
 
 class Question:
@@ -219,6 +230,15 @@ class Question:
                 and self.has(r"(?:spend|value|amount) per|gia tri tren")
             )
         )
+        if (
+            self.per_customer
+            and self.has(
+                r"(?:order|purchase) (?:totals?|amounts?|values?) per (?:distinct |unique )?(?:buyer|customer|person)"
+            )
+            and not self.has(r"per (?:order|purchase)|each (?:order|purchase)")
+        ):
+            # The order total is the numerator when divided per buyer.
+            self.per_order = False
         self.percentage = "%" in self.text or self.has(
             r"rates?|percent(?:age)?|proportion|share|fraction|ratio|pct|ty le|ti le|ty trong|ti trong|phan tram"
         )
@@ -284,7 +304,7 @@ class Question:
                 self.compare = False
 
     def has(self, pattern: str) -> bool:
-        return bool(re.search(rf"\b(?:{pattern})\b", self.text))
+        return bool(_term(pattern).search(self.text))
 
     def unsupported_scope(self) -> bool:
         """Recognize filters that cannot be represented by an Intent."""
@@ -446,7 +466,7 @@ class Question:
         if self.follows() or self.has(_VALUE) or self.percentage or self.average:
             return False
         general = self.has(
-            r"figures|metrics?|stats|statistics|summary|overview|report|some numbers|"
+            r"figures|metrics?|stats|statistics|summary|overview|report|some numbers|results?|ket qua|"
             r"are doing|how .{0,60}(?:look|do|doing|going|performing|perform)|what about|how about|"
             r"break (?:it|things) down|tinh hinh|thong ke|so lieu|chi so|vai con so|"
             r"tom tat|phan tich|tong quan|bao cao|thi sao|the nao|ra sao"
@@ -461,8 +481,12 @@ class Question:
             rf"{_COUNT_ORDERS}|{_COUNT_BUYERS}|how many|counts?|quantit(?:y|ies)|number of|volume|"
             r"so luong|bao nhieu|dem|tong so|luot|so (?:nguoi|khach|phieu)"
         )
+        # "Orders by ..." names the facts directly. A line graph by
+        # order month may name only an axis and still need a measure.
+        shorthand = self.has(r"(?:orders|purchases) (?:by|per|month to month)|cac don theo")
         if not count and (
-            general or (self.orders and self.chart and (self.statuses or self.tiers))
+            general
+            or (self.orders and self.chart and not shorthand and not self.unsupported_scope())
         ):
             return True
         # A missing subject is different from an explicit out-of-catalog filter.

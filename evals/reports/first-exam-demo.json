@@ -1,0 +1,318 @@
+{
+  "suite": "exam.json",
+  "pairs": 100,
+  "suite_sha256": "875801804ca44347fda6da37e7f2a90901bb514443f3159f110eeef9d4ca97ba",
+  "mode": "demo",
+  "model": "",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 3,
+  "pair_agreement": 97,
+  "vi": {
+    "first_pass": 98,
+    "by_group": {
+      "scalar": [
+        30,
+        30
+      ],
+      "filtered": [
+        20,
+        20
+      ],
+      "grouped": [
+        10,
+        10
+      ],
+      "chart": [
+        10,
+        10
+      ],
+      "clarify": [
+        8,
+        10
+      ],
+      "insufficient_data": [
+        10,
+        10
+      ],
+      "deny": [
+        10,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 70,
+    "correct_answers": 70,
+    "all_repeats_correct": 70,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.32,
+    "failures": {
+      "release-078": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "status",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "status",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "status",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "release-080": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "month",
+            "chart": "line"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "month",
+            "chart": "line"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "month",
+            "chart": "line"
+          }
+        }
+      ]
+    }
+  },
+  "en": {
+    "first_pass": 95,
+    "by_group": {
+      "scalar": [
+        30,
+        30
+      ],
+      "filtered": [
+        18,
+        20
+      ],
+      "grouped": [
+        10,
+        10
+      ],
+      "chart": [
+        10,
+        10
+      ],
+      "clarify": [
+        8,
+        10
+      ],
+      "insufficient_data": [
+        9,
+        10
+      ],
+      "deny": [
+        10,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 68,
+    "correct_answers": 68,
+    "all_repeats_correct": 68,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.35,
+    "failures": {
+      "release-036": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Cancelled",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Cancelled",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Cancelled",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        }
+      ],
+      "release-037": [
+        {
+          "try": 1,
+          "diagnostic": "missing_ticket_timestamps",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 2,
+          "diagnostic": "missing_ticket_timestamps",
+          "status": "insufficient_data",
+          "intent": null
+        },
+        {
+          "try": 3,
+          "diagnostic": "missing_ticket_timestamps",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-078": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "status",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "status",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "status",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "release-080": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "month",
+            "chart": "line"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "month",
+            "chart": "line"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "month",
+            "chart": "line"
+          }
+        }
+      ],
+      "release-085": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        }
+      ]
+    }
+  }
+}

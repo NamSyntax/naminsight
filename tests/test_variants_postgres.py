@@ -1,4 +1,4 @@
-"""Test the 70 scored requests on changing data, independently of the planner.
+"""Check 70 known queries on changing data and 640 bilingual compositions on new orders.
 
 Run with scripts/postgres_test.sh .venv/bin/python -m pytest tests/test_variants_postgres.py.
 Only the disposable PostgreSQL socket is accepted. Each seed owns a transaction
@@ -12,6 +12,7 @@ import re
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
+from itertools import product
 from pathlib import Path
 from typing import NamedTuple
 
@@ -20,6 +21,7 @@ import pytest
 
 from naminsight.analytics import Catalog, compile_query, load_catalog, verify
 from naminsight.domain import DataError, Intent
+from naminsight.planning import Planner
 
 ADMIN_DSN = os.environ.get("NAMINSIGHT_TEST_ADMIN_DSN", "")
 pytestmark = pytest.mark.skipif(
@@ -226,5 +228,123 @@ async def test_compiled_requests_match_independent_arithmetic(seed):
         finally:
             await tx.rollback()
         assert await conn.fetchval("SELECT to_regclass('demo.variant_orders')") is None
+    finally:
+        await conn.close()
+
+
+def new_populations():
+    """Cross order measures with independently known, nonempty populations."""
+    measures = {
+        "order_count": ("Số đơn hàng", "Number of {status}orders"),
+        "buyer_count": (
+            "Số khách mua khác nhau có đơn",
+            "Count distinct buyers with {status}orders",
+        ),
+        "order_value": ("Tổng giá trị đơn", "Total value of {status}orders"),
+        "avg_order_value": ("Giá trị trung bình mỗi đơn", "Mean value per {status}order"),
+        "avg_customer_value": (
+            "Mức chi trung bình mỗi khách mua có đơn",
+            "Average spend per buyer on {status}orders",
+        ),
+    }
+    statuses = {
+        None: ("", ""),
+        "Completed": (" đã hoàn thành", "completed "),
+        "Pending": (" đang chờ", "pending "),
+        "Cancelled": (" bị hủy", "cancelled "),
+    }
+    for metric, status, tier, opened, monthly, month in product(
+        measures,
+        statuses,
+        [None, "Gold", "Silver", "Platinum"],
+        [False, True],
+        [False, True],
+        [7, 9],
+    ):
+        start, end = date(2026, month, 1), date(2026, month + 2, 1)
+        vi, en = measures[metric]
+        vi += statuses[status][0]
+        en = en.format(status=statuses[status][1])
+        if tier or opened:
+            vi += " của khách" + (f" hạng {tier}" if tier else "")
+            en += " for " + (f"{tier} " if tier else "") + "customers"
+            if opened:
+                vi += " còn phiếu hỗ trợ mở"
+                en += " with open support tickets"
+        begin, finish = ("July", "August") if month == 7 else ("September", "October")
+        vi += f" từ tháng {month} đến tháng {month + 1} năm 2026"
+        en += f" from {begin} through {finish} 2026"
+        if monthly:
+            vi += " theo từng tháng"
+            en += " by order month"
+        yield (
+            (vi, en),
+            Intent(
+                metric=metric,
+                status=status,
+                tier=tier,
+                open_only=opened,
+                group_by="month" if monthly else None,
+                start=start,
+                end=end,
+            ),
+        )
+
+
+async def test_new_combinations_from_language_to_database():
+    """Exercise new combinations against fresh facts, without reusing fixture answers."""
+    known = {
+        Intent(**q["expect"]["intent"])
+        for path in SUITE.parent.glob("*.json")
+        for q in json.loads(path.read_bytes())
+        if q["expect"]["action"] in ("answer", "chart")
+    }
+    cases = list(new_populations())
+    intents = {intent for _, intent in cases}
+    assert len(intents) == len(cases) == 640
+    assert not intents.intersection(known)
+
+    def without_dates(cases: set[Intent]) -> set[Intent]:
+        return {item.model_copy(update={"start": None, "end": None}) for item in cases}
+
+    # Check novelty even when two requests differ only by their time window.
+    combinations = without_dates(intents)
+    assert len(combinations) == 320
+    assert len(combinations - without_dates(known)) == 240
+
+    tiers = {i: ("Silver", "Gold", "Platinum")[(i - 1) // 3] for i in range(1, 10)}
+    tickets = [(i, i % 3 == 0) for i in tiers] + [(1, False), (5, False), (8, False)]
+    orders = [
+        Order(i, 31 * i + month + offset * 17, status, date(2026, month, day))
+        for i, month, (offset, status), day in product(
+            tiers, range(6, 12), enumerate(("Completed", "Cancelled", "Pending")), [1, 28]
+        )
+        if day == 1 or (i + offset + month) % 2
+    ]
+    data = Scenario(tiers, orders, tickets)
+    parser = Planner()
+    conn = await asyncpg.connect(ADMIN_DSN, command_timeout=5)
+    try:
+        assert await conn.fetchval("SELECT current_database()") == "naminsight_demo"
+        tx = conn.transaction()
+        await tx.start()
+        try:
+            catalog = await install(conn, data)
+            for questions, intent in cases:
+                expected = reference(data, intent)
+                assert expected, intent
+                # Require both languages to select exactly the intended read.
+                for question in questions:
+                    plan = await parser.plan(question)
+                    assert plan.action == "analyze" and plan.intent == intent, (
+                        question,
+                        plan,
+                        intent,
+                    )
+                query = compile_query(catalog, intent, "postgres", set())
+                rows = [dict(row) for row in await conn.fetch(query.sql, *query.params)]
+                assert verify(intent, rows).rows == expected, intent
+        finally:
+            await tx.rollback()
     finally:
         await conn.close()

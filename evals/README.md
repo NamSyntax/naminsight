@@ -1,6 +1,8 @@
 # Evaluation · NamInsight 1.0.0rc1
 
-**The current suites are regression tests.** New phrasing exposed meaningful errors even when every existing case passed. The most useful first-seen result is the final round below. Before feedback, the local planner answered 20 of 24 answerable Vietnamese questions correctly and 16 of 24 English questions correctly. These small, synthetic samples are insufficient to certify unrestricted natural-language use.
+> Archived 1.0.0rc1 measurements. See the [1.0.0 evaluation](RELEASE.md) for later runs and known limitations.
+
+**The current suites are regression tests.** New phrasing exposed meaningful errors even when every existing case passed. The final candidate round is shown below. Before feedback, the local planner answered 20 of 24 answerable Vietnamese questions correctly and 16 of 24 English questions correctly. These small, synthetic samples are insufficient to certify unrestricted natural-language use.
 
 ## First use of previously unseen questions
 
@@ -69,4 +71,4 @@ scripts/postgres_test.sh .venv/bin/python -m evals.validate --postgres --repeats
   --model qwen-local --output evals/out/compare.json
 ```
 
-These commands have no cloud evaluation option. Model binaries, external data and credentials are absent from the release. Running them on this revision reproduces the current regression measurement. The archived first-seen reports describe earlier development states.
+These commands have no cloud evaluation option. Model binaries, external data and credentials are absent from the release. Use the [candidate revision](https://github.com/NamSyntax/naminsight/tree/1c81f7e6467be66c224b0e06a05dd56df44941c8) to reproduce this regression experiment. The archived first-seen reports describe earlier development states.

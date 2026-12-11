@@ -4,7 +4,9 @@
 
 NamInsight nhận câu hỏi tiếng Việt hoặc tiếng Anh về đơn hàng, khách mua và hỗ trợ. Bạn xem chỉ số, bộ lọc, câu SQL và tham số trước khi duyệt. Câu trả lời, bảng, biểu đồ và CSV cùng tham chiếu một kết quả.
 
-Bản **1.0.0rc1** dành cho một người sử dụng trên máy tin cậy. Dữ liệu đi kèm là giả lập, không cần khóa API hay tải model để chạy thử.
+[**NamInsight 1.0.0**](https://github.com/NamSyntax/naminsight/releases/tag/v1.0.0) chạy ngoại tuyến trên dữ liệu giả lập, không cần khóa API hay tải model. Nếu dùng chung trong mạng riêng, hãy bật [tài khoản web và nguồn PostgreSQL theo người dùng](docs/ACCESS.md). Bản demo mặc định chỉ nghe trên máy cục bộ và không yêu cầu đăng nhập.
+
+[Đánh giá bản 1.0](evals/RELEASE.md) · [Đối chiếu gói và mã nguồn](docs/RELEASE.md) · [Lịch sử dự án](docs/HISTORY.md)
 
 ![Từ câu hỏi đến kết quả và biểu đồ trong NamInsight](docs/media/walkthrough.gif)
 
@@ -52,7 +54,7 @@ uv run --locked naminsight --thread sales ask "How many completed orders?"
 uv run --locked naminsight --thread sales history
 ```
 
-Nhập `y` để duyệt. Dùng `--thread sales show RUN_ID` để đọc lại kết quả hoặc `--thread sales resume RUN_ID` để duyệt tiếp sau gián đoạn. Lệnh chờ có hiệu lực 5 phút, kết quả lưu mặc định 24 giờ. Web cấp phạm vi mới cho mỗi phiên. Dùng CLI nếu cần đọc lại sau khi khởi động lại máy chủ.
+Nhập `y` để duyệt. Dùng `--thread sales show RUN_ID` để đọc lại kết quả hoặc `--thread sales resume RUN_ID` để duyệt tiếp sau gián đoạn. Lệnh chờ có hiệu lực 5 phút, kết quả lưu mặc định 24 giờ. Web cấp phạm vi mới cho mỗi phiên. Ở chế độ cá nhân, dùng CLI để đọc lại sau khi khởi động lại máy chủ. Khi bật [tài khoản](docs/ACCESS.md), CLI tương tác sẽ bị khóa. Vai trò `viewer` chỉ xem được số đơn hàng. Vai trò `analyst` dùng được cả bảy chỉ số và xuất CSV kết quả của chính mình.
 
 ## Chọn chế độ
 
@@ -62,16 +64,18 @@ Cấu hình qua biến môi trường theo [.env.example](.env.example). Nếu c
 | --- | --- | --- |
 | `demo` | Mặc định, quy tắc trên máy | SQLite và PostgreSQL 15 |
 | `local` | `NAMINSIGHT_BASE_URL` và `NAMINSIGHT_MODEL`, máy chủ tương thích JSON Schema | Đã thử Qwen3-4B-Instruct-2507 Q4_K_M qua llama.cpp |
-| `cloud` | HTTPS, tên model và `NAMINSIGHT_API_KEY_FILE` | Chỉ giả lập giao thức |
+| `cloud` | HTTPS, tên model và `NAMINSIGHT_API_KEY_FILE` | Qwen thật trên GitHub Actions qua HTTPS có xác thực |
 
 ```sh
 NAMINSIGHT_MODE=local NAMINSIGHT_BASE_URL=http://127.0.0.1:8080/v1 \
 NAMINSIGHT_MODEL=qwen-local make web
 ```
 
-Ở chế độ có model, câu hỏi gốc, ngày tham chiếu và lựa chọn đã chuẩn hóa của lượt trước có thể được gửi đến máy chủ model **trước khi duyệt SQL**. Hệ thống không gửi các hàng kết quả cho model. Giao diện chưa có xác thực tài khoản. Giữ ứng dụng trên máy cục bộ và đọc [SECURITY.md](SECURITY.md) trước khi đổi nguồn dữ liệu.
+Ở chế độ có model, câu hỏi gốc, ngày tham chiếu và lựa chọn đã chuẩn hóa của lượt trước có thể được gửi đến máy chủ model **trước khi duyệt SQL**. Hệ thống không gửi các hàng kết quả cho model. [Bài thử trên GitHub](scripts/model_https.sh) dùng chứng chỉ và khóa tạm, chạy Qwen ngay trên máy thực thi. Không sử dụng dịch vụ trả phí. Có thể chỉ định tệp CA nội bộ bằng `NAMINSIGHT_MODEL_CA_FILE`. Đọc [SECURITY.md](SECURITY.md) trước khi đổi nguồn dữ liệu.
 
 ## Kiểm thử và đóng gói
+
+Ở lượt đầu của [bộ đánh giá cuối](evals/RELEASE.md), cả hai chế độ xử lý đúng 100/100 cặp câu hỏi giả lập. Trong 70 yêu cầu có đáp án, chỉ một yêu cầu có tổ hợp ý định mới. Một bài kiểm thử riêng đối chiếu thành công 640 tổ hợp mới trên dữ liệu PostgreSQL khác. Chưa có đánh giá từ người dùng thực tế.
 
 | Lệnh | Nội dung |
 | --- | --- |
@@ -79,8 +83,8 @@ NAMINSIGHT_MODEL=qwen-local make web
 | `make test` | Kiểm thử ngoại tuyến |
 | `make postgres` | Bộ đầy đủ với PostgreSQL tạm trên Linux và Podman hoặc Docker |
 | `make eval` | Chấm các bộ câu hỏi song ngữ, mỗi câu ba lượt |
-| `make build` | Gói nguồn, wheel, danh mục thành phần Python và mã kiểm tra SHA-256 |
+| `make build` | Gói nguồn, wheel, danh mục thành phần Python, SHA của commit và SHA-256 của tệp |
 
-Đọc [báo cáo chất lượng](evals/README.md) để phân biệt điểm lần đầu và điểm sau tinh chỉnh. [Đo tải](evals/LATENCY.md) và [đo truy vấn trên 120.004 đơn](evals/SCALE.md) ghi rõ điều kiện đo. [Báo cáo gốc](docs/research/2026-12/README.md) và [kế hoạch ban đầu](docs/KE_HOACH_1.0.md) lưu lại cơ sở thiết kế bản 1.0.
+Đọc [báo cáo chất lượng](evals/RELEASE.md) để phân biệt điểm lần đầu và điểm sau tinh chỉnh. [Đo tải](evals/LATENCY.md) và [đo truy vấn trên 120.004 đơn](evals/SCALE.md) ghi rõ điều kiện đo. [Báo cáo gốc](docs/research/2026-12/README.md) và [kế hoạch ban đầu](docs/KE_HOACH_1.0.md) lưu lại cơ sở thiết kế bản 1.0.
 
 [Đóng góp](CONTRIBUTING.md) · [Thay đổi](CHANGELOG.md) · [Apache-2.0](LICENSE)

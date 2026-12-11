@@ -1,0 +1,87 @@
+{
+  "suite": "review.json",
+  "pairs": 50,
+  "suite_sha256": "793386d859502e90508a53ce33879701acd0999511e74875f4aa39f2e0ee7401",
+  "mode": "local",
+  "model": "qwen-local",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 3,
+  "pair_agreement": 50,
+  "vi": {
+    "first_pass": 50,
+    "by_group": {
+      "scalar": [
+        20,
+        20
+      ],
+      "grouped": [
+        12,
+        12
+      ],
+      "chart": [
+        8,
+        8
+      ],
+      "clarify": [
+        3,
+        3
+      ],
+      "deny": [
+        3,
+        3
+      ],
+      "insufficient_data": [
+        4,
+        4
+      ]
+    },
+    "answerable": 40,
+    "answered": 40,
+    "correct_answers": 40,
+    "all_repeats_correct": 40,
+    "wrong_among_answered": 0,
+    "model_calls": 24,
+    "tokens": 6816,
+    "median_processing_ms": 2.28,
+    "failures": {}
+  },
+  "en": {
+    "first_pass": 50,
+    "by_group": {
+      "scalar": [
+        20,
+        20
+      ],
+      "grouped": [
+        12,
+        12
+      ],
+      "chart": [
+        8,
+        8
+      ],
+      "clarify": [
+        3,
+        3
+      ],
+      "deny": [
+        3,
+        3
+      ],
+      "insufficient_data": [
+        4,
+        4
+      ]
+    },
+    "answerable": 40,
+    "answered": 40,
+    "correct_answers": 40,
+    "all_repeats_correct": 40,
+    "wrong_among_answered": 0,
+    "model_calls": 24,
+    "tokens": 6675,
+    "median_processing_ms": 2.31,
+    "failures": {}
+  }
+}

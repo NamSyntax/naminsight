@@ -1,0 +1,534 @@
+{
+  "python": "3.12.16",
+  "arch": "x86_64",
+  "waves": 8,
+  "model": "qwen-local",
+  "pairs": 12,
+  "resources": {
+    "peak_rss_kib": 97464,
+    "postgres_connections_before": 0,
+    "postgres_connections_after": 0,
+    "temporary_files_remaining": 0
+  },
+  "passed": true,
+  "profiles": {
+    "sqlite": {
+      "startup_ms": 2.58,
+      "db": "sqlite",
+      "first": {
+        "samples": 1,
+        "verified": 1,
+        "isolation_probes": 2,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 35.45,
+        "ms": {
+          "ask": {
+            "p50": 24.738,
+            "p95": 24.738
+          },
+          "control": {
+            "p50": 0,
+            "p95": 0
+          },
+          "db_ms": {
+            "p50": 0.296,
+            "p95": 0.296
+          },
+          "decide": {
+            "p50": 3.403,
+            "p95": 3.403
+          },
+          "planning_ms": {
+            "p50": 24.597,
+            "p95": 24.597
+          },
+          "queue_ms": {
+            "p50": 0.028,
+            "p95": 0.028
+          },
+          "verify_ms": {
+            "p50": 0.045,
+            "p95": 0.045
+          },
+          "wall": {
+            "p50": 28.14,
+            "p95": 28.14
+          }
+        },
+        "model_calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tokens_per_verified": 0.0
+      },
+      "width_1": {
+        "samples": 8,
+        "verified": 8,
+        "isolation_probes": 16,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 223.63,
+        "ms": {
+          "ask": {
+            "p50": 1.646,
+            "p95": 3.079
+          },
+          "control": {
+            "p50": 0.0,
+            "p95": 0
+          },
+          "db_ms": {
+            "p50": 0.204,
+            "p95": 0.756
+          },
+          "decide": {
+            "p50": 2.451,
+            "p95": 3.281
+          },
+          "planning_ms": {
+            "p50": 1.544,
+            "p95": 2.96
+          },
+          "queue_ms": {
+            "p50": 0.022,
+            "p95": 0.028
+          },
+          "verify_ms": {
+            "p50": 0.026,
+            "p95": 0.038
+          },
+          "wall": {
+            "p50": 4.136,
+            "p95": 5.675
+          }
+        },
+        "model_calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tokens_per_verified": 0.0
+      },
+      "width_5": {
+        "samples": 40,
+        "verified": 40,
+        "isolation_probes": 80,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 247.1,
+        "ms": {
+          "ask": {
+            "p50": 8.075,
+            "p95": 9.171
+          },
+          "control": {
+            "p50": 0.0,
+            "p95": 0
+          },
+          "db_ms": {
+            "p50": 0.206,
+            "p95": 0.454
+          },
+          "decide": {
+            "p50": 11.449,
+            "p95": 12.631
+          },
+          "planning_ms": {
+            "p50": 7.867,
+            "p95": 8.914
+          },
+          "queue_ms": {
+            "p50": 0.019,
+            "p95": 0.024
+          },
+          "verify_ms": {
+            "p50": 0.026,
+            "p95": 0.033
+          },
+          "wall": {
+            "p50": 19.39,
+            "p95": 21.722
+          }
+        },
+        "model_calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tokens_per_verified": 0.0
+      },
+      "width_20": {
+        "samples": 160,
+        "verified": 160,
+        "isolation_probes": 320,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 229.63,
+        "ms": {
+          "ask": {
+            "p50": 25.445,
+            "p95": 42.0
+          },
+          "control": {
+            "p50": 0.0,
+            "p95": 0
+          },
+          "db_ms": {
+            "p50": 0.199,
+            "p95": 0.329
+          },
+          "decide": {
+            "p50": 42.158,
+            "p95": 55.865
+          },
+          "planning_ms": {
+            "p50": 13.1,
+            "p95": 16.633
+          },
+          "queue_ms": {
+            "p50": 33.848,
+            "p95": 51.884
+          },
+          "verify_ms": {
+            "p50": 0.027,
+            "p95": 0.036
+          },
+          "wall": {
+            "p50": 67.117,
+            "p95": 83.816
+          }
+        },
+        "model_calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tokens_per_verified": 0.0
+      }
+    },
+    "postgres": {
+      "startup_ms": 15.171,
+      "db": "postgres",
+      "first": {
+        "samples": 1,
+        "verified": 1,
+        "isolation_probes": 2,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 151.32,
+        "ms": {
+          "ask": {
+            "p50": 2.877,
+            "p95": 2.877
+          },
+          "control": {
+            "p50": 0,
+            "p95": 0
+          },
+          "db_ms": {
+            "p50": 1.317,
+            "p95": 1.317
+          },
+          "decide": {
+            "p50": 3.674,
+            "p95": 3.674
+          },
+          "planning_ms": {
+            "p50": 2.736,
+            "p95": 2.736
+          },
+          "queue_ms": {
+            "p50": 0.033,
+            "p95": 0.033
+          },
+          "verify_ms": {
+            "p50": 0.035,
+            "p95": 0.035
+          },
+          "wall": {
+            "p50": 6.55,
+            "p95": 6.55
+          }
+        },
+        "model_calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tokens_per_verified": 0.0
+      },
+      "width_1": {
+        "samples": 8,
+        "verified": 8,
+        "isolation_probes": 16,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 223.52,
+        "ms": {
+          "ask": {
+            "p50": 1.63,
+            "p95": 1.963
+          },
+          "control": {
+            "p50": 0.0,
+            "p95": 0
+          },
+          "db_ms": {
+            "p50": 0.639,
+            "p95": 1.278
+          },
+          "decide": {
+            "p50": 2.701,
+            "p95": 3.22
+          },
+          "planning_ms": {
+            "p50": 1.52,
+            "p95": 1.805
+          },
+          "queue_ms": {
+            "p50": 0.021,
+            "p95": 0.024
+          },
+          "verify_ms": {
+            "p50": 0.03,
+            "p95": 0.033
+          },
+          "wall": {
+            "p50": 4.331,
+            "p95": 4.993
+          }
+        },
+        "model_calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tokens_per_verified": 0.0
+      },
+      "width_5": {
+        "samples": 40,
+        "verified": 40,
+        "isolation_probes": 80,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 225.16,
+        "ms": {
+          "ask": {
+            "p50": 8.415,
+            "p95": 9.628
+          },
+          "control": {
+            "p50": 0.0,
+            "p95": 0
+          },
+          "db_ms": {
+            "p50": 1.184,
+            "p95": 1.98
+          },
+          "decide": {
+            "p50": 12.569,
+            "p95": 15.715
+          },
+          "planning_ms": {
+            "p50": 8.184,
+            "p95": 9.403
+          },
+          "queue_ms": {
+            "p50": 0.018,
+            "p95": 0.025
+          },
+          "verify_ms": {
+            "p50": 0.03,
+            "p95": 0.039
+          },
+          "wall": {
+            "p50": 20.923,
+            "p95": 23.892
+          }
+        },
+        "model_calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tokens_per_verified": 0.0
+      },
+      "width_20": {
+        "samples": 160,
+        "verified": 160,
+        "isolation_probes": 320,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 205.63,
+        "ms": {
+          "ask": {
+            "p50": 25.622,
+            "p95": 44.772
+          },
+          "control": {
+            "p50": 0.0,
+            "p95": 0
+          },
+          "db_ms": {
+            "p50": 0.954,
+            "p95": 1.449
+          },
+          "decide": {
+            "p50": 49.131,
+            "p95": 65.251
+          },
+          "planning_ms": {
+            "p50": 13.67,
+            "p95": 18.7
+          },
+          "queue_ms": {
+            "p50": 36.712,
+            "p95": 57.974
+          },
+          "verify_ms": {
+            "p50": 0.032,
+            "p95": 0.049
+          },
+          "wall": {
+            "p50": 72.605,
+            "p95": 98.203
+          }
+        },
+        "model_calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "tokens_per_verified": 0.0
+      }
+    },
+    "local": {
+      "startup_ms": 32.726,
+      "db": "postgres",
+      "first": {
+        "samples": 1,
+        "verified": 1,
+        "isolation_probes": 2,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 7.99,
+        "ms": {
+          "ask": {
+            "p50": 120.829,
+            "p95": 120.829
+          },
+          "control": {
+            "p50": 0,
+            "p95": 0
+          },
+          "db_ms": {
+            "p50": 1.718,
+            "p95": 1.718
+          },
+          "decide": {
+            "p50": 4.27,
+            "p95": 4.27
+          },
+          "planning_ms": {
+            "p50": 120.691,
+            "p95": 120.691
+          },
+          "queue_ms": {
+            "p50": 0.034,
+            "p95": 0.034
+          },
+          "verify_ms": {
+            "p50": 0.049,
+            "p95": 0.049
+          },
+          "wall": {
+            "p50": 125.098,
+            "p95": 125.098
+          }
+        },
+        "model_calls": 1,
+        "tokens_in": 256,
+        "tokens_out": 8,
+        "tokens_per_verified": 264.0
+      },
+      "calls_1": {
+        "samples": 12,
+        "verified": 12,
+        "isolation_probes": 24,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 5.97,
+        "ms": {
+          "ask": {
+            "p50": 162.502,
+            "p95": 254.146
+          },
+          "control": {
+            "p50": 0.0,
+            "p95": 0
+          },
+          "db_ms": {
+            "p50": 0.835,
+            "p95": 1.644
+          },
+          "decide": {
+            "p50": 3.326,
+            "p95": 4.01
+          },
+          "planning_ms": {
+            "p50": 162.37,
+            "p95": 253.985
+          },
+          "queue_ms": {
+            "p50": 0.028,
+            "p95": 0.036
+          },
+          "verify_ms": {
+            "p50": 0.042,
+            "p95": 0.051
+          },
+          "wall": {
+            "p50": 165.7,
+            "p95": 257.528
+          }
+        },
+        "model_calls": 12,
+        "tokens_in": 3132,
+        "tokens_out": 96,
+        "tokens_per_verified": 269.0
+      },
+      "calls_4": {
+        "samples": 12,
+        "verified": 12,
+        "isolation_probes": 24,
+        "cross_scope_reads": 0,
+        "duplicate_result_ids": 0,
+        "verified_per_second": 1.71,
+        "ms": {
+          "ask": {
+            "p50": 154.538,
+            "p95": 229.567
+          },
+          "control": {
+            "p50": 444.849,
+            "p95": 598.619
+          },
+          "db_ms": {
+            "p50": 0.786,
+            "p95": 1.273
+          },
+          "decide": {
+            "p50": 3.151,
+            "p95": 3.626
+          },
+          "planning_ms": {
+            "p50": 154.356,
+            "p95": 229.369
+          },
+          "queue_ms": {
+            "p50": 0.039,
+            "p95": 0.058
+          },
+          "verify_ms": {
+            "p50": 0.041,
+            "p95": 0.045
+          },
+          "wall": {
+            "p50": 610.625,
+            "p95": 782.329
+          }
+        },
+        "model_calls": 48,
+        "tokens_in": 12528,
+        "tokens_out": 384,
+        "tokens_per_verified": 1076.0
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # PostgreSQL query plans at 120,004 orders
 
+> Archived 1.0.0rc1 measurements. See the [1.0.0 evaluation](RELEASE.md) for later runs and known limitations.
+
 The [measured plans](reports/scale.json) cover 12,002 customers and 36,004 tickets on PostgreSQL 15.20. All four results passed the application verifier and matched independent Python sums over the fixture. The original seed counts were restored after rollback.
 
 | Order value query | Verified result | Median execution | Shared block hits | Access path |

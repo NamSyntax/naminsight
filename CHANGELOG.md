@@ -1,6 +1,16 @@
 # Changelog
 
-## 1.0.0rc1 · release candidate
+## [1.0.0](https://github.com/NamSyntax/naminsight/releases/tag/v1.0.0)
+
+- Added [account roles, protected downloads and per-account readers](docs/ACCESS.md) for one web process on a private network. Local demos remain anonymous by default.
+- Improved bilingual calendar handling, count subjects, aggregate denominators, filter composition, chart groupings and rejection of individual records and data changes.
+- Added independent question sets, [first-use scores](evals/RELEASE.md), regression checks, reproducible acceptance thresholds and source checksums.
+- Exercised Docker, PostgreSQL, Chromium and authenticated Qwen inference on GitHub Actions. The HTTPS test runs on the same runner as the model and uses no commercial account.
+- Added [tag, revision and artifact verification](docs/RELEASE.md). The existing [upgrade and rollback instructions](docs/DATABASE.md) apply to installations of the original experimental app.
+
+**Scope.** The catalog supports seven measures. Check the selected scope and filters before approval. The evaluation uses synthetic data. There is no enterprise identity provider or multi-worker configuration.
+
+## 1.0.0rc1 · historical release candidate
 
 This release replaces the experimental 0.1 runtime. Read the [upgrade and rollback notes](docs/DATABASE.md) before changing an existing installation.
 
@@ -26,4 +36,4 @@ This release replaces the experimental 0.1 runtime. Read the [upgrade and rollba
 
 ### Known limits
 
-A new phrasing may select an unintended scope. Review the filters. The sample has no historical customer tiers, ticket timestamps or currency definition. The app has no public sign-in or multi-tenant access control. Live cloud providers were not tested. See [release gates](docs/RELEASE.md).
+A new phrasing may select an unintended scope. Review the filters. The sample has no historical customer tiers, ticket timestamps or currency definition. The candidate did not support accounts. Live cloud providers were not tested. See [release gates](docs/RELEASE.md).

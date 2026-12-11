@@ -1,5 +1,7 @@
 # Latency and scope isolation
 
+> Archived 1.0.0rc1 measurements. See the [1.0.0 evaluation](RELEASE.md) for later runs and known limitations.
+
 [Machine-readable results](reports/latency.json) from a single run on 27 December 2026 UTC. On the four-order demo, the service returned the expected aggregate and linked evidence in **443 of 443** requests. All 886 attempts to read the same result with the wrong actor or thread returned `not_found`. No result identifier was reused within a service. This checks one API boundary on synthetic data. It provides no estimate of accuracy on new questions or security under hostile workloads.
 
 ## Offline planner under load

@@ -1,6 +1,6 @@
 # NamInsight 1.0 · Từ câu hỏi đến con số có thể kiểm chứng
 
-> Tài liệu đề xuất trước triển khai. Xem [bản ứng viên 1.0](../README.vi.md), [kết quả đánh giá](../evals/README.md) và [điều kiện phát hành](RELEASE.md) để đối chiếu với hiện trạng.
+> Tài liệu đề xuất trước triển khai. Xem [bản 1.0.0](../README.vi.md), [kết quả đánh giá](../evals/RELEASE.md) và [điều kiện phát hành](RELEASE.md) để đối chiếu với hiện trạng.
 
 Đề xuất ngày 27/12/2026 UTC cho [c4805cd](https://github.com/NamSyntax/naminsight/tree/c4805cdea4056cda00ad67cc7e736981b8ffba7a) · [Báo cáo thực nghiệm và tài liệu gốc](research/2026-12/README.md) · [Bộ câu hỏi khởi đầu](research/2026-12/cases.json)
 

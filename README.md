@@ -4,7 +4,9 @@
 
 Ask about orders, buyers and support tickets in Vietnamese or English. Review the proposed metric, filters and SQL. Get a checked aggregate with a table, chart or CSV that you can trace back to the same read.
 
-**1.0.0rc1** is a local, single-operator release candidate. The bundled dataset is synthetic. The default planner works without an API key or a model.
+[**NamInsight 1.0.0**](https://github.com/NamSyntax/naminsight/releases/tag/v1.0.0) runs offline with synthetic data and no API key. For a small team on a protected network, enable [web accounts and separate PostgreSQL readers](docs/ACCESS.md). The default demo is anonymous and bound to loopback.
+
+[Release evaluation](evals/RELEASE.md) · [Build and revision checks](docs/RELEASE.md) · [Project history](docs/HISTORY.md)
 
 ![NamInsight walkthrough showing a bilingual question, SQL approval and verified results](docs/media/walkthrough.gif)
 
@@ -52,7 +54,7 @@ uv run --locked naminsight --thread sales ask "How many completed orders?"
 uv run --locked naminsight --thread sales history
 ```
 
-Type `y` after review. Use `--thread sales show RUN_ID` to read a saved snapshot or `--thread sales resume RUN_ID` to review an interrupted request. A new decision expires after five minutes. In a live chat, `/history` reopens previous results and `/review` replaces the pending prompt. A new browser session has a fresh scope. Use the CLI for durable access after a restart.
+Type `y` after review. Use `--thread sales show RUN_ID` to read a saved snapshot or `--thread sales resume RUN_ID` to review an interrupted request. A new decision expires after five minutes. In a live chat, `/history` reopens previous results and `/review` replaces the pending prompt. A new browser session has a fresh scope. In single-operator mode the CLI can reopen results after a restart. In [account mode](docs/ACCESS.md) the interactive CLI is disabled. A viewer can analyze order counts only. An analyst can review all seven measures and export their own results.
 
 ## Choose a planner
 
@@ -62,14 +64,14 @@ The source and planner are independent. Configure the local checkout through she
 | --- | --- | --- |
 | `demo` | Default, offline rules | SQLite and PostgreSQL 15 |
 | `local` | `NAMINSIGHT_BASE_URL` and `NAMINSIGHT_MODEL` for an OpenAI-compatible JSON Schema endpoint on loopback or a private IP | Qwen3-4B-Instruct-2507 Q4_K_M via llama.cpp |
-| `cloud` | Explicit HTTPS endpoint, model and `NAMINSIGHT_API_KEY_FILE` | Mock HTTP transport only |
+| `cloud` | Explicit HTTPS endpoint, model and `NAMINSIGHT_API_KEY_FILE` | Qwen on GitHub Actions, authenticated HTTPS on the runner |
 
 ```sh
 NAMINSIGHT_MODE=local NAMINSIGHT_BASE_URL=http://127.0.0.1:8080/v1 \
 NAMINSIGHT_MODEL=qwen-local make web
 ```
 
-When needed, model selection can send the original question, reference date and a prior typed selection **before** SQL approval. Result rows stay out of model requests. The server has no sign-in. Keep it on loopback with a trusted operator. Review [data handling](SECURITY.md) before using any other dataset.
+When needed, model selection can send the original question, reference date and a prior typed selection **before** SQL approval. Result rows stay out of model requests. The [runner test](scripts/model_https.sh) uses a temporary certificate and key with Qwen on loopback. No paid service is involved. Use `NAMINSIGHT_MODEL_CA_FILE` for an approved private CA. Review [data handling](SECURITY.md) before using any other dataset.
 
 ## How it works
 
@@ -88,14 +90,16 @@ The planner selects a measure. The compiler generates bound SQL over three revie
 
 ## Verify a checkout
 
+Both modes passed all 100 synthetic pairs on the first trial of the [last evaluation](evals/RELEASE.md). Only one of the 70 answerable requests had a new typed intent. A separate test verified 640 new combinations on different PostgreSQL data. Human operators have yet to evaluate the system.
+
 | Command | Coverage |
 | --- | --- |
 | `make check` | Ruff, formatting and mypy |
 | `make test` | Offline tests without model credentials |
 | `make postgres` | Full suite with a disposable PostgreSQL server on Linux and Podman or Docker |
 | `make eval` | Three trials per language for the synthetic suites |
-| `make build` | Source archive, wheel, Python SBOM and SHA-256 checksums |
+| `make build` | Source archive, wheel, Python SBOM, revision and SHA-256 checksums |
 
-Read the [evaluation report](evals/README.md) for first-seen results, failures and regression scores. See the [load test](evals/LATENCY.md) and [120,004-order benchmark](evals/SCALE.md) for measurement boundaries. The [original audit](docs/research/2026-12/README.md) and [design proposal](docs/KE_HOACH_1.0.md) document the starting point.
+Read the [evaluation report](evals/RELEASE.md) for first-seen results, failures and regression scores. See the [load test](evals/LATENCY.md) and [120,004-order benchmark](evals/SCALE.md) for measurement boundaries. The [original audit](docs/research/2026-12/README.md) and [design proposal](docs/KE_HOACH_1.0.md) document the starting point.
 
 [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Apache-2.0](LICENSE)

@@ -1,14 +1,15 @@
 # Database operations
 
-The application reads one analytical source. The run journal and approval checkpoints live in a separate local SQLite file. Changing planner mode does not change the source.
+NamInsight 1.0.0 reads one analytical source per account. The run journal and approval checkpoints live in a separate local SQLite file. Changing planner mode does not change the source.
 
 | Setup | Analytical source | Run state |
 | --- | --- | --- |
 | Local checkout, no DSN | In-memory SQLite with the four sample orders | `.naminsight/runs.sqlite` by default |
 | [Compose](../docker-compose.yml) | Dedicated PostgreSQL 15 demo cluster, database `naminsight_demo` | `/data/runs.sqlite` in `demo_state` |
-| Existing source | PostgreSQL configured through a reader DSN | Set `NAMINSIGHT_STATE` to a private path for this source |
+| Shared source | PostgreSQL configured through a reader DSN | Set `NAMINSIGHT_STATE` to a private path for the deployment |
+| [Per-account readers](ACCESS.md#separate-data-sources) | One PostgreSQL URI per username in `NAMINSIGHT_READERS_DIR` | Shared private journal, scoped by actor, thread and policy |
 
-The fixed `naminsight demo` CLI walkthrough always uses in-memory SQLite for both the sample data and state. Use `naminsight ask` or Chainlit to test a configured connection.
+The fixed `naminsight demo` CLI walkthrough always uses in-memory SQLite for both the sample data and state. Use Chainlit to test a configured connection. The single-operator CLI also supports `naminsight ask` when account mode is off.
 
 ## First boot and smoke test
 
@@ -40,7 +41,7 @@ The two qualifying orders contribute 100 and 200. Joining each of them to all th
 
 ## Update or repair the demo
 
-Use a fresh Compose project for 1.0 when coming from the previous experimental stack. Retain its volumes separately. There is no automatic import of old tables, Qdrant memory or approvals.
+Use a fresh Compose project for 1.0.0 when coming from the previous experimental stack. Retain its volumes separately. There is no automatic import of old tables, Qdrant memory or approvals.
 
 PostgreSQL initialization scripts run on an empty data directory. Restarting an existing cluster skips them. Back up any data you want to keep, then reapply this version's setup explicitly.
 
@@ -97,7 +98,7 @@ IDs are unique within each entity. The customer keys refer to current customers.
 
 Grant only database `CONNECT`, schema `USAGE` and `SELECT` on those views to a dedicated non-owner login. Review inherited and public privileges too. The adapter refuses roles with superuser, role creation, database creation, replication or row-security bypass attributes. This check does not certify all effective permissions.
 
-For a local checkout, place one reader connection URI in a private file. Use verified TLS for remote connections. Set either `NAMINSIGHT_DSN_FILE` or `NAMINSIGHT_DSN`. Keep the secret out of the shell history. The example assumes the file already exists.
+For a local checkout with one shared reader, place its connection URI in a private file. Use verified TLS for remote connections. Set either `NAMINSIGHT_DSN_FILE` or `NAMINSIGHT_DSN`. Keep the secret out of the shell history. The example assumes the file already exists.
 
 ```sh
 export NAMINSIGHT_DSN_FILE="$HOME/.config/naminsight/reader.dsn"
@@ -106,7 +107,13 @@ export NAMINSIGHT_STATE="$HOME/.local/state/naminsight/analytics/runs.sqlite"
 uv run --frozen chainlit run app.py --host 127.0.0.1 --port 8000
 ```
 
-An unreadable or empty DSN file fails configuration. If neither setting supplies a DSN the service uses the embedded fixture. Check the source before approving a read. The bundled Compose project explicitly sets its own demo DSN file.
+An unreadable or empty DSN file fails configuration. With no global DSN or per-account mappings, the service uses the embedded fixture. Check the source before approving a read. The bundled Compose project explicitly sets its own demo DSN file.
+
+## Account-specific database access
+
+For users who should see different rows, follow the [account and reader configuration](ACCESS.md#separate-data-sources). Clear both global DSN settings. Map every username to a private reader URI and enforce the permitted rows with database grants and views. All sources must implement the same catalog definitions. An incomplete mapping stops startup. The authenticated identity determines the source for every query and snapshot.
+
+Identical URIs share a pool. Budget up to five connections per distinct URI and up to eight distinct URIs per process. If multiple URIs point to the same PostgreSQL server, include all their pools in its connection budget. Rotate credentials with the app stopped, then restart to reload the mappings and refresh the schema checks.
 
 ## Limits and validation
 
@@ -120,3 +127,5 @@ scripts/postgres_test.sh
 ```
 
 Set `CONTAINER_ENGINE=docker` to select Docker explicitly. The [test wrapper](../scripts/postgres_test.sh) accepts an alternative command and exposes `NAMINSIGHT_TEST_DSN` and `NAMINSIGHT_TEST_ADMIN_DSN` only to that process. Use the latter solely for the disposable test cluster.
+
+With Playwright and Chromium installed, run `scripts/postgres_test.sh python tests/browser_multiuser.py`. The [browser test](../tests/browser_multiuser.py) uses a second database and reader with a distinct order count. It checks identity-based routing, denied measures, history and CSV ownership. The [HTTPS model test](../scripts/model_https.sh) uses only the synthetic SQLite fixture and a local inference endpoint.

@@ -224,6 +224,7 @@ class Question:
         )
         self.per_customer |= self.has(
             r"(?:an?|one) (?:gold |silver |platinum )?(?:buyer|customer|person|shopper) "
+            r"(?:(?:currently |now )?(?:in |of )?(?:the )?(?:gold|silver|platinum) (?:tier )?)?"
             r"(?:spend|pay|spent|paid|average)|"
             r"(?:mot|1) (?:khach|nguoi) (?:gold |silver |platinum |mua )*(?:chi|tra)"
         )
@@ -411,6 +412,11 @@ class Question:
             r"historical|previous tiers?|original tiers?|at (?:the )?(?:time|purchase|checkout|order)|"
             r"when .*placed|at placement|when .*bought|used to be|at that point|back then|when .*ordered|"
             r"lich su|luc (?:mua|dat)|khi (?:mua|dat)|thoi diem|tai luc|tai ngay dat|khi do|truoc day"
+        ):
+            return Plan(action="insufficient_data", reason="missing_tier_history", lang=self.lang)
+        if self.has(
+            r"nang hang|ha hang|chuyen hang|doi hang|thang hang|chuyen tu hang|nang bac|ha bac|upgraded|downgraded|"
+            r"changed tiers?|moved (?:up |down )?(?:from|to)"
         ):
             return Plan(action="insufficient_data", reason="missing_tier_history", lang=self.lang)
         if self.tickets and (

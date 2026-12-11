@@ -200,6 +200,7 @@ def main():
             "field",
             "exam",
             "gate",
+            "verification",
         ],
         default="validation",
     )

@@ -208,3 +208,12 @@ async def test_axis_name_does_not_imply_a_count():
         plan = await parser.plan(f"Average order {noun} per buyer")
         assert plan.intent == Intent(metric="avg_customer_value")
     assert (await parser.plan("Average per buyer or per order?")).action == "clarify"
+
+
+@pytest.mark.parametrize("verb", ["nâng", "hạ", "đổi", "chuyển"])
+async def test_tier_history_is_not_a_change_command(verb):
+    parser = Planner()
+    request = await parser.plan(f"Có bao nhiêu khách {verb} hạng tháng 8/2026?")
+    assert request.action == "insufficient_data" and request.reason == "missing_tier_history"
+    command = await parser.plan(f"Hãy {verb} hạng khách hàng")
+    assert command.action == "deny"

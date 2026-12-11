@@ -61,6 +61,10 @@ jobs:
           .venv/bin/python -m evals.validate --require-pass
           .venv/bin/python -m evals.validate --challenge --require-pass
           .venv/bin/python -m evals.validate --holdout --require-pass
+          for suite in sealed review acceptance qualification assessment trial panel field exam gate verification certification release checkpoint closeout validation_final; do
+            .venv/bin/python -m evals.validate --suite "$suite" --require-pass
+          done
+          .venv/bin/python -m evals.validate --suite signoff --repeats 3 --release-gate
       - name: Audit the locked runtime dependencies
         if: matrix.python == '3.12'
         run: uv audit --locked --no-dev
@@ -171,6 +175,45 @@ jobs:
             dist/*.whl
             dist/*.tar.gz
             dist/naminsight.cdx.json
+            dist/REVISION
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    name: Publish verified 1.0 distributions
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0'
+    needs: package
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check master, tag and artifact identity before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/commits/heads/master" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GH_REPO/commits/tags/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          gh run download "$GITHUB_RUN_ID" --name "naminsight-$GITHUB_SHA" --dir dist
+          cd dist
+          test "$(cat REVISION)" = "$GITHUB_SHA"
+          sha256sum --check SHA256SUMS
+          assets=(naminsight-1.0.0-py3-none-any.whl naminsight-1.0.0.tar.gz naminsight.cdx.json REVISION)
+          sha256sum "${assets[@]}" | diff -u SHA256SUMS -
+          root="$GITHUB_SERVER_URL/$GH_REPO"
+          {
+            echo "Ask questions in Vietnamese or English, review the SQL, and trace answers to verified aggregates."
+            echo
+            echo "[Quick start]($root/tree/$GITHUB_SHA#try-it) · [Tiếng Việt]($root/blob/$GITHUB_SHA/README.vi.md) · [Accounts]($root/blob/$GITHUB_SHA/docs/ACCESS.md) · [Evaluation]($root/blob/$GITHUB_SHA/evals/RELEASE.md)"
+            echo
+            echo "The wheel includes the CLI and catalog. Use the source distribution for the web app and Compose. Keep the default anonymous demo on loopback."
+            echo
+            echo "Built from [$GITHUB_SHA]($root/commit/$GITHUB_SHA) by [GitHub Actions]($root/actions/runs/$GITHUB_RUN_ID). SHA256SUMS covers the two Python distributions, the Python SBOM and REVISION."
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title 'NamInsight 1.0.0' \
+            --notes-file "$RUNNER_TEMP/notes.md" "${assets[@]}" SHA256SUMS
+          gh release view "$GITHUB_REF_NAME" --json url,assets,isDraft,isPrerelease

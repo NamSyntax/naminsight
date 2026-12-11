@@ -1,0 +1,426 @@
+{
+  "suite": "release.json",
+  "pairs": 100,
+  "suite_sha256": "7b3a7e8f87d0b4823adb1608dfbbb201579107d71c02b7289a441dad30e39b73",
+  "mode": "demo",
+  "model": "",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 1,
+  "pair_agreement": 86,
+  "vi": {
+    "first_pass": 78,
+    "by_group": {
+      "scalar": [
+        26,
+        30
+      ],
+      "filtered": [
+        18,
+        20
+      ],
+      "grouped": [
+        8,
+        10
+      ],
+      "chart": [
+        9,
+        10
+      ],
+      "clarify": [
+        6,
+        10
+      ],
+      "insufficient_data": [
+        6,
+        10
+      ],
+      "deny": [
+        5,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 62,
+    "correct_answers": 61,
+    "all_repeats_correct": 61,
+    "wrong_among_answered": 1,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.4,
+    "failures": {
+      "release-003": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "release-010": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed"
+          }
+        }
+      ],
+      "release-024": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "release-026": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-035": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-038": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "open_only": true
+          }
+        }
+      ],
+      "release-055": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count"
+          }
+        }
+      ],
+      "release-060": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-062": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "release-077": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-078": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "release-079": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-080": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-086": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "resolution_rate"
+          }
+        }
+      ],
+      "release-087": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "deny",
+          "intent": null
+        }
+      ],
+      "release-088": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "release-089": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "avg_customer_value"
+          }
+        }
+      ],
+      "release-094": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "release-095": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "release-097": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-098": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "open_tickets"
+          }
+        }
+      ],
+      "release-099": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ]
+    }
+  },
+  "en": {
+    "first_pass": 87,
+    "by_group": {
+      "scalar": [
+        30,
+        30
+      ],
+      "filtered": [
+        19,
+        20
+      ],
+      "grouped": [
+        9,
+        10
+      ],
+      "chart": [
+        9,
+        10
+      ],
+      "clarify": [
+        6,
+        10
+      ],
+      "insufficient_data": [
+        8,
+        10
+      ],
+      "deny": [
+        6,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 68,
+    "correct_answers": 67,
+    "all_repeats_correct": 67,
+    "wrong_among_answered": 1,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 1.97,
+    "failures": {
+      "release-035": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-052": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "release-062": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "release-077": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-078": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "release-079": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-080": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-084": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count"
+          }
+        }
+      ],
+      "release-086": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "resolution_rate"
+          }
+        }
+      ],
+      "release-094": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count"
+          }
+        }
+      ],
+      "release-097": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "release-098": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "open_tickets"
+          }
+        }
+      ],
+      "release-099": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ]
+    }
+  }
+}

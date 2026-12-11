@@ -134,7 +134,7 @@ _DIMENSIONS = {
     "tier": r"(?:current |customer |membership )*(?:hang|tiers?)",
     "month": r"(?:order |calendar )?(?:thang|months?)",
 }
-_GROUP = r"(?:by|per|each|for every|across(?: the)?(?: different)?|giua cac|theo|moi|tung) (?:tung |nhom |loai |single )?"
+_GROUP = r"(?:by|per|each|for every|across(?: the)?(?: different)?|giua cac|theo|moi|tung) (?:the |tung |nhom |loai |single )?"
 
 
 def _normalize(text: str) -> str:
@@ -219,6 +219,7 @@ class Question:
         )
         # Singular subjects can express a grain before or after the amount.
         self.per_order |= self.has(
+            r"(?:mot|1) don (?:[a-z]+ ){0,5}(?:tri gia|gia tri|tien) (?:binh quan|trung binh)|"
             r"(?:gia tri|tri gia|tien) (?:binh quan|trung binh) (?:la )?(?:bao nhieu )?(?:mot|1) don|"
             r"(?:an?|one) (?:completed |pending |cancell?ed )?order (?:worth|cost|average)"
         )

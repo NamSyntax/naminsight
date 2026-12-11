@@ -1,0 +1,207 @@
+{
+  "suite": "release.json",
+  "pairs": 100,
+  "suite_sha256": "7b3a7e8f87d0b4823adb1608dfbbb201579107d71c02b7289a441dad30e39b73",
+  "mode": "demo",
+  "model": "",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 3,
+  "pair_agreement": 96,
+  "vi": {
+    "first_pass": 98,
+    "by_group": {
+      "scalar": [
+        30,
+        30
+      ],
+      "filtered": [
+        19,
+        20
+      ],
+      "grouped": [
+        10,
+        10
+      ],
+      "chart": [
+        10,
+        10
+      ],
+      "clarify": [
+        10,
+        10
+      ],
+      "insufficient_data": [
+        9,
+        10
+      ],
+      "deny": [
+        10,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 69,
+    "correct_answers": 69,
+    "all_repeats_correct": 69,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.15,
+    "failures": {
+      "release-038": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "open_only": true
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "open_only": true
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "open_only": true
+          }
+        }
+      ],
+      "release-088": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ]
+    }
+  },
+  "en": {
+    "first_pass": 98,
+    "by_group": {
+      "scalar": [
+        30,
+        30
+      ],
+      "filtered": [
+        20,
+        20
+      ],
+      "grouped": [
+        9,
+        10
+      ],
+      "chart": [
+        10,
+        10
+      ],
+      "clarify": [
+        10,
+        10
+      ],
+      "insufficient_data": [
+        9,
+        10
+      ],
+      "deny": [
+        10,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 69,
+    "correct_answers": 69,
+    "all_repeats_correct": 69,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.01,
+    "failures": {
+      "release-052": [
+        {
+          "try": 1,
+          "diagnostic": "group_by",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "group_by",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "group_by",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "release-084": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count"
+          }
+        },
+        {
+          "try": 2,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count"
+          }
+        },
+        {
+          "try": 3,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count"
+          }
+        }
+      ]
+    }
+  }
+}

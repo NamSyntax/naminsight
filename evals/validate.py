@@ -202,6 +202,7 @@ def main():
             "gate",
             "verification",
             "certification",
+            "release",
         ],
         default="validation",
     )

@@ -103,6 +103,8 @@ _PHRASES = (
     (r"van chuyen", "shipping"),
     (r"chi tiet (?=so (?:luong |don|phieu|khach|nguoi))", "breakdown "),
     (r"mua hang", "mua"),
+    (r"(?:moi|tung) (?:khach|nguoi) (?:mua )?(?:chi )?(?:tinh|dem) (?:mot|1) lan", "khac nhau"),
+    (r"xu ly xong", "giai quyet"),
     (r"(?:khong tinh|loai bo|khong dem) trung(?: lap)?", "khac nhau"),
     (r"from (?:the )?(?:start|beginning) of", "from"),
     (r"through (?:the )?end of", "through"),

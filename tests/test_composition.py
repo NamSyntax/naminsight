@@ -267,3 +267,20 @@ async def test_reopening_is_a_write_even_after_normalization(question):
         assert run.action == "deny" and run.model_calls == 0 and run.intent is None
     finally:
         await parser.close()
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Count new signups",
+        "Có bao nhiêu khách đăng ký tháng 1/2025?",
+        "How many customers enrolled?",
+    ],
+)
+async def test_account_creation_is_not_purchase_evidence(question):
+    parser = Planner("local", "http://127.0.0.1:1/v1", "unused")
+    try:
+        plan = await parser.plan(question)
+        assert plan.action == "insufficient_data" and not plan.model_calls
+    finally:
+        await parser.close()

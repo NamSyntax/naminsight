@@ -415,7 +415,7 @@ class Question:
         ):
             return Plan(action="insufficient_data", reason="missing_tier_history", lang=self.lang)
         if self.has(
-            r"nang hang|ha hang|chuyen hang|doi hang|thang hang|chuyen tu hang|nang bac|ha bac|upgraded|downgraded|"
+            r"nang hang|ha hang|chuyen hang|doi hang|thang hang|(?:nang|ha|chuyen|doi|thang) tu hang|nang bac|ha bac|upgraded|downgraded|"
             r"changed tiers?|moved (?:up |down )?(?:from|to)"
         ):
             return Plan(action="insufficient_data", reason="missing_tier_history", lang=self.lang)

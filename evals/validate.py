@@ -206,6 +206,7 @@ def main():
             "checkpoint",
             "closeout",
             "validation_final",
+            "signoff",
         ],
         default="validation",
     )

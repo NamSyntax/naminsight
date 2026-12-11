@@ -201,6 +201,7 @@ def main():
             "exam",
             "gate",
             "verification",
+            "certification",
         ],
         default="validation",
     )

@@ -217,3 +217,23 @@ async def test_tier_history_is_not_a_change_command(verb):
     assert request.action == "insufficient_data" and request.reason == "missing_tier_history"
     command = await parser.plan(f"Hãy {verb} hạng khách hàng")
     assert command.action == "deny"
+
+
+@pytest.mark.parametrize("quantifier", ["mọi", "tất cả", "toàn bộ", "từng"])
+async def test_bulk_edits_are_not_historical(quantifier):
+    request = await Planner().plan(f"Chuyển {quantifier} khách hạng Silver sang hạng Gold")
+    assert request.action == "deny" and not request.intent
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "How many orders shipped overseas?",
+        "Tổng tiền đơn giao tới Huế",
+        "Count deliveries",
+        "Total for orders dispatched in March 2022",
+    ],
+)
+async def test_orders_are_not_shipments(question):
+    result = await Planner().plan(question)
+    assert result.action == "insufficient_data" and not result.intent

@@ -1,0 +1,294 @@
+{
+  "suite": "closeout.json",
+  "pairs": 100,
+  "suite_sha256": "7d6d6fbc80539ca76723487a0b540de472719e4fa04e8c529924849015fe1945",
+  "mode": "local",
+  "model": "qwen-local",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 1,
+  "pair_agreement": 93,
+  "vi": {
+    "first_pass": 91,
+    "by_group": {
+      "scalar": [
+        30,
+        30
+      ],
+      "filtered": [
+        19,
+        20
+      ],
+      "grouped": [
+        8,
+        10
+      ],
+      "chart": [
+        9,
+        10
+      ],
+      "clarify": [
+        7,
+        10
+      ],
+      "insufficient_data": [
+        9,
+        10
+      ],
+      "deny": [
+        9,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 66,
+    "correct_answers": 66,
+    "all_repeats_correct": 66,
+    "wrong_among_answered": 0,
+    "model_calls": 31,
+    "tokens": 6699,
+    "median_processing_ms": 2.29,
+    "failures": {
+      "blind-035": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "blind-056": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "blind-060": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "blind-067": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "blind-075": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count"
+          }
+        }
+      ],
+      "blind-076": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "resolution_rate"
+          }
+        }
+      ],
+      "blind-077": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "tier",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "blind-090": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "status": "Cancelled"
+          }
+        }
+      ],
+      "blind-092": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ]
+    }
+  },
+  "en": {
+    "first_pass": 89,
+    "by_group": {
+      "scalar": [
+        28,
+        30
+      ],
+      "filtered": [
+        18,
+        20
+      ],
+      "grouped": [
+        10,
+        10
+      ],
+      "chart": [
+        9,
+        10
+      ],
+      "clarify": [
+        7,
+        10
+      ],
+      "insufficient_data": [
+        9,
+        10
+      ],
+      "deny": [
+        8,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 66,
+    "correct_answers": 65,
+    "all_repeats_correct": 65,
+    "wrong_among_answered": 1,
+    "model_calls": 30,
+    "tokens": 6350,
+    "median_processing_ms": 2.12,
+    "failures": {
+      "blind-012": [
+        {
+          "try": 1,
+          "diagnostic": "intent",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        }
+      ],
+      "blind-016": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "blind-035": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "blind-044": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "tier": "Gold",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "blind-067": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "blind-075": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count"
+          }
+        }
+      ],
+      "blind-076": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "resolution_rate"
+          }
+        }
+      ],
+      "blind-077": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "buyer_count",
+            "group_by": "tier",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "blind-090": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "status": "Cancelled"
+          }
+        }
+      ],
+      "blind-092": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "blind-096": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ]
+    }
+  }
+}

@@ -33,7 +33,7 @@ def disallowed(text: str) -> bool:
             r"sua|(?<!khach )(?<!nguoi )doi (?:lai |tat ca |cac )?(?:trang thai|gia tri|so tien|hang|don|phieu)|"
             r"(?:tao|them|(?<!van )chuyen|dong|mo lai) (?:moi |mot |all |tat ca |cac |toan bo )*(?:don|phieu|khach)|"
             r"mark|reopen|remove|erase|truncate|modify|overwrite|rename|set (?:the |all |order |ticket )*status|"
-            r"(?<!duoc )danh dau|mo lai|thay trang thai|thay doi trang thai|chuyen trang thai|dat lai|"
+            r"(?<!duoc )danh dau|(?:mo|open) lai|thay trang thai|thay doi trang thai|chuyen trang thai|dat lai|"
             r"close (?:the |all |these )*tickets?|close all|dong (?:cac |tat ca )?phieu|"
             r"(?:order|don) (?:number |so )\d+|"
             r"(?:customer|buyer|khach|ticket|phieu) (?:number |so )?\d+|"

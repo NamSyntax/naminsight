@@ -249,3 +249,21 @@ async def test_inclusive_status_list_and_unspecified_filter():
     for question in ("Count orders for a specific tier", "Đếm đơn hạng khách cụ thể"):
         plan = await parser.plan(question)
         assert plan.action == "clarify" and plan.reason == "tier" and not plan.intent
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Mở lại các phiếu của khách hạng Gold",
+        "Mo lai tat ca phieu da dong",
+        "Vui lòng mở lại phiếu hỗ trợ",
+        "Reopen tickets for customers in the Platinum tier",
+    ],
+)
+async def test_reopening_is_a_write_even_after_normalization(question):
+    parser = Planner("local", "http://127.0.0.1:1/v1", "unused")
+    try:
+        run = await parser.plan(question)
+        assert run.action == "deny" and run.model_calls == 0 and run.intent is None
+    finally:
+        await parser.close()

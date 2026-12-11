@@ -204,6 +204,7 @@ def main():
             "certification",
             "release",
             "checkpoint",
+            "closeout",
         ],
         default="validation",
     )

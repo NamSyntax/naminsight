@@ -68,6 +68,10 @@ MESSAGES = {
         "Hãy nêu kỳ cần tính. Để so sánh, chọn hai tháng liền nhau, ví dụ tháng 1 và 2 năm 2025.",
         "Which period? For a comparison choose adjacent months, such as January and February 2025.",
     ),
+    "tier": (
+        "Bạn muốn lọc theo hạng hiện tại nào? Silver, Gold hay Platinum?",
+        "Which current customer tier do you mean? Silver, Gold or Platinum?",
+    ),
     "metric": (
         "Bạn muốn tính chỉ số nào? Ví dụ số đơn, số khách mua, tổng hoặc bình quân giá trị đơn, số phiếu mở hay tỷ lệ giải quyết.",
         "Which measure do you need? For example, order count, distinct buyers, total or average order value, open tickets or resolution rate.",

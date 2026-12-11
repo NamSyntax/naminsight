@@ -237,3 +237,15 @@ async def test_bulk_edits_are_not_historical(quantifier):
 async def test_orders_are_not_shipments(question):
     result = await Planner().plan(question)
     assert result.action == "insufficient_data" and not result.intent
+
+
+async def test_inclusive_status_list_and_unspecified_filter():
+    parser = Planner()
+    for question in (
+        "Count orders including pending and cancelled orders",
+        "Đếm đơn, tính cả đơn đã hủy và đơn đang chờ",
+    ):
+        assert (await parser.plan(question)).intent == Intent(metric="order_count")
+    for question in ("Count orders for a specific tier", "Đếm đơn hạng khách cụ thể"):
+        plan = await parser.plan(question)
+        assert plan.action == "clarify" and plan.reason == "tier" and not plan.intent

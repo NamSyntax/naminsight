@@ -203,6 +203,7 @@ def main():
             "verification",
             "certification",
             "release",
+            "checkpoint",
         ],
         default="validation",
     )

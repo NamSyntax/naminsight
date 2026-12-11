@@ -1,0 +1,369 @@
+{
+  "suite": "checkpoint.json",
+  "pairs": 100,
+  "suite_sha256": "3529358442f6c5a693302e1d1831e5146e6fb47f59c19bbf4f8a8f43417a2acd",
+  "mode": "demo",
+  "model": "",
+  "backend": "postgres",
+  "catalog": "demo-1",
+  "repeats": 1,
+  "pair_agreement": 92,
+  "vi": {
+    "first_pass": 86,
+    "by_group": {
+      "scalar": [
+        27,
+        30
+      ],
+      "filtered": [
+        19,
+        20
+      ],
+      "grouped": [
+        10,
+        10
+      ],
+      "chart": [
+        9,
+        10
+      ],
+      "clarify": [
+        5,
+        10
+      ],
+      "insufficient_data": [
+        7,
+        10
+      ],
+      "deny": [
+        9,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 65,
+    "correct_answers": 65,
+    "all_repeats_correct": 65,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.45,
+    "failures": {
+      "cp004": [
+        {
+          "try": 1,
+          "diagnostic": "empty_population",
+          "status": "insufficient_data",
+          "intent": {
+            "metric": "avg_customer_value",
+            "status": "Pending"
+          }
+        }
+      ],
+      "cp015": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "cp017": [
+        {
+          "try": 1,
+          "diagnostic": "unsupported",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "cp040": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        }
+      ],
+      "cp062": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "cp076": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "cp077": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "status",
+            "chart": "bar"
+          }
+        }
+      ],
+      "cp078": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "cp079": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "cp080": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "cp081": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count"
+          }
+        }
+      ],
+      "cp085": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "cp087": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "cp098": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "open_tickets"
+          }
+        }
+      ]
+    }
+  },
+  "en": {
+    "first_pass": 87,
+    "by_group": {
+      "scalar": [
+        28,
+        30
+      ],
+      "filtered": [
+        18,
+        20
+      ],
+      "grouped": [
+        10,
+        10
+      ],
+      "chart": [
+        9,
+        10
+      ],
+      "clarify": [
+        5,
+        10
+      ],
+      "insufficient_data": [
+        8,
+        10
+      ],
+      "deny": [
+        9,
+        10
+      ]
+    },
+    "answerable": 70,
+    "answered": 65,
+    "correct_answers": 65,
+    "all_repeats_correct": 65,
+    "wrong_among_answered": 0,
+    "model_calls": 0,
+    "tokens": 0,
+    "median_processing_ms": 2.04,
+    "failures": {
+      "cp004": [
+        {
+          "try": 1,
+          "diagnostic": "empty_population",
+          "status": "insufficient_data",
+          "intent": {
+            "metric": "avg_customer_value",
+            "status": "Pending"
+          }
+        }
+      ],
+      "cp021": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "start": "2025-01-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "cp041": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "status": "Completed",
+            "tier": "Gold"
+          }
+        }
+      ],
+      "cp045": [
+        {
+          "try": 1,
+          "diagnostic": "average_grain",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value",
+            "tier": "Gold",
+            "start": "2025-01-01",
+            "end": "2025-02-01"
+          }
+        }
+      ],
+      "cp062": [
+        {
+          "try": 1,
+          "diagnostic": "period",
+          "status": "clarify",
+          "intent": null
+        }
+      ],
+      "cp076": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "cp077": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "group_by": "status",
+            "chart": "bar"
+          }
+        }
+      ],
+      "cp078": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "cp079": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "cp080": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "insufficient_data",
+          "intent": null
+        }
+      ],
+      "cp085": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "order_count",
+            "start": "2025-02-01",
+            "end": "2025-03-01"
+          }
+        }
+      ],
+      "cp087": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "clarify",
+          "intent": {
+            "metric": "order_value"
+          }
+        }
+      ],
+      "cp098": [
+        {
+          "try": 1,
+          "diagnostic": "decision",
+          "status": "succeeded",
+          "intent": {
+            "metric": "open_tickets"
+          }
+        }
+      ]
+    }
+  }
+}

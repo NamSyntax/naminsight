@@ -40,12 +40,21 @@ _STATUS = {
     "Cancelled": r"cancell?ed|cancellations?|huy|huy bo",
     "Pending": r"pending|cho xu ly|dang cho|cho duyet",
 }
+_STATUS_ITEM = r"(?:cac |all )?(?:don |orders? )?(?:bi |da )?(?:" + "|".join(_STATUS.values()) + ")"
+_INCLUSIVE_STATUS = re.compile(
+    r"\b(?:(?:including|also counting|ke ca|bao gom(?: ca)?|tinh ca) "
+    rf"{_STATUS_ITEM}(?: (?:and|va|or|hoac) {_STATUS_ITEM}){{0,2}}|"
+    r"(?:cancell?ed|cancellations?|completed|pending) (?:orders? )?(?:included|too|as well))\b"
+)
 _TIER = {"Gold": "gold|vang", "Silver": "silver|bac", "Platinum": "platinum|bach kim"}
 
 # Preserve distinctions that would otherwise disappear on removing Vietnamese tones.
 # In particular, "mọi" (all) and "mỗi" (each) lead to different groupings.
 _WORDS = {
     "mọi": "all",
+    "tỉnh": "province",
+    "quận": "district",
+    "huyện": "district",
     "mấy": "bao nhieu",
     "mà": "that",
     "mã": "id",
@@ -140,6 +149,8 @@ _GROUP = r"(?:by|per|each|for every|across(?: the)?(?: different)?|giua cac|theo
 def _normalize(text: str) -> str:
     plain = text
     if not text.isascii():
+        # Keep the tier qualifier in “đơn hạng …” distinct from “đơn hàng”.
+        text = re.sub(r"\bđơn (?=hạng\b)", "đơn của ", text)
         text = re.sub(r"\b\w+\b", lambda m: _WORDS.get(m[0], m[0]), text)
         folded = unicodedata.normalize("NFD", text.replace("đ", "d"))
         plain = "".join(c for c in folded if not unicodedata.combining(c))
@@ -219,8 +230,9 @@ class Question:
         )
         # Singular subjects can express a grain before or after the amount.
         self.per_order |= self.has(
-            r"(?:mot|1) don (?:[a-z]+ ){0,5}(?:tri gia|gia tri|tien) (?:binh quan|trung binh)|"
+            r"(?:mot|1) don (?:[a-z0-9/-]+ ){0,8}(?:tri gia|gia tri|tien) (?:binh quan|trung binh)|"
             r"(?:gia tri|tri gia|tien) (?:binh quan|trung binh) (?:la )?(?:bao nhieu )?(?:mot|1) don|"
+            r"(?:trung binh|binh quan) (?:tri gia|gia tri|tien) (?:bao nhieu )?(?:mot|1) don|"
             r"(?:an?|one) (?:completed |pending |cancell?ed )?order (?:worth|cost|average)"
         )
         self.per_customer |= self.has(
@@ -262,13 +274,7 @@ class Question:
             r"charts?|plot|graph|visuali[sz]e|bieu do|do thi|truc quan hoa|histogram"
         ) or bool(re.search(r"\bvẽ\b|(?:^|\s)ve\b", clean))
         # "Including X" describes the full population. It does not request X alone.
-        status_scope = re.sub(
-            r"\b(?:(?:including|also counting|ke ca|bao gom(?: ca)?|tinh ca) (?:cac |all )?(?:don |orders? )?(?:bi |da )?"
-            r"(?:cancell?ed|cancellations?|huy|completed|pending|hoan tat|dang cho)|"
-            r"(?:cancell?ed|cancellations?|completed|pending) (?:orders? )?(?:included|too|as well))\b",
-            "",
-            self.text,
-        )
+        status_scope = _INCLUSIVE_STATUS.sub("", self.text)
         self.includes_status = status_scope != self.text
         self.statuses = [
             key
@@ -467,6 +473,11 @@ class Question:
                 r"cancel|retention|growth|tang truong|exchange|discount|churn|return|hoan tra"
             ):
                 return Plan(action="clarify", reason="metric", lang=self.lang)
+        if not self.tiers and self.has(
+            r"(?:particular|specific|certain|given) (?:customer |membership )?tier|"
+            r"(?:mot |1 )?hang (?:khach )?(?:cu the|nhat dinh|nao do)"
+        ):
+            return Plan(action="clarify", reason="tier", lang=self.lang)
         if self.needs_measure():
             return Plan(action="clarify", reason="metric", lang=self.lang)
         if self.unsupported_scope():

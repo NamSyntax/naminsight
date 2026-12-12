@@ -1,6 +1,6 @@
 [project]
 name = "naminsight"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "Bilingual, evidence-backed analytics for PostgreSQL"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
@@ -57,7 +57,7 @@ build-backend = "hatchling.build"
 include = [
     "/src/naminsight/**/*.py", "/catalog/demo.toml", "/catalog/README.md",
     "/app.py", "/chainlit.md", "/.chainlit/config.toml", "/public/*.css", "/public/*.svg",
-    "/.dockerignore", "/.env.example", "/Dockerfile", "/docker-compose.yml",
+    "/.dockerignore", "/.env.example", "/.github/workflows/ci.yml", "/Dockerfile", "/docker-compose.yml",
     "/db/*.sh", "/db/entrypoint", "/db/**/*.sql", "/scripts/*.sh",
     "/tests/**/*.py", "/evals/*.py", "/evals/*.md", "/evals/*.json", "/evals/reports/*.json",
     "/.python-version", "/uv.lock", "/Makefile", "/README*.md", "/SECURITY.md",

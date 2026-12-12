@@ -196,8 +196,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GH_REPO/commits/heads/master" --jq .sha)" = "$GITHUB_SHA"
-          test "$(gh api "repos/$GH_REPO/commits/tags/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GH_REPO/commits/refs/heads/master" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GH_REPO/commits/refs/tags/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
           gh run download "$GITHUB_RUN_ID" --name "naminsight-$GITHUB_SHA" --dir dist
           cd dist
           test "$(cat REVISION)" = "$GITHUB_SHA"

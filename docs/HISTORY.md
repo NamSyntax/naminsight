@@ -50,7 +50,10 @@ The original [c4805cd](https://github.com/NamSyntax/naminsight/commit/c4805cdea4
 | 12-11 | [05c922a](https://github.com/NamSyntax/naminsight/commit/05c922a84b399c87e44fd575f606254b38fa0fea) | verify the source revision and publish checksummed distributions for the release tag |
 | 12-11 | [61b1cbe](https://github.com/NamSyntax/naminsight/commit/61b1cbeaf3532a8e97282e7644a1241aa4d1f080) | exercise 640 new filter combinations on independent PostgreSQL data |
 | 12-11 | [ecb5e65](https://github.com/NamSyntax/naminsight/commit/ecb5e65d817491979dcb23a1b3dcda96e0f453d7) | publish bilingual guides, security boundaries and release measurements |
-| 12-12 | [v1.0.0](https://github.com/NamSyntax/naminsight/tree/v1.0.0) | Release metadata, revision index and final packaging |
+| 12-12 | [e491908](https://github.com/NamSyntax/naminsight/commit/e491908973d7e6a0fcd9bbad3162a9da17236429) | Release metadata, revision index and initial packaging |
+| 12-12 | [v1.0.0](https://github.com/NamSyntax/naminsight/tree/v1.0.0) | Resolve fully qualified references before publishing |
+
+The first publication attempt stopped at the tag check before any GitHub Release was created. The GitHub commits endpoint returned HTTP 422 for the abbreviated tag path. The final workflow queries both full ref names. The annotated tag was moved from the packaging commit to its direct successor before publishing. The only changes are this index and the workflow. Check the full commit ID in the downloaded revision file.
 
 The last row uses the tag because a commit cannot include its own SHA in a tracked document. The [release](https://github.com/NamSyntax/naminsight/releases/tag/v1.0.0) records the resolved commit in its notes and `REVISION` file. Verify the full history in a checkout with tags.
 
